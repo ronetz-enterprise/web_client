@@ -409,7 +409,7 @@ const routes: Route[] = [
   }],
   ["GET", new RegExp(`^${ORG}/withdrawals$`), (c) => json(200, page([], c.q))],
   ["POST", new RegExp(`^${ORG}/withdrawals$`), () =>
-    problem(409, "Les retraits seront bientôt disponibles.", "WITHDRAWALS_DISABLED")],
+    problem(409, "Les retraits sont momentanément indisponibles.", "WITHDRAWALS_DISABLED")],
   ["POST", /^\/api\/auth\/password-reset\/request$/, () => json(202)],
   ["POST", /^\/api\/auth\/email-verification\/resend$/, () => json(202)],
   ["POST", /^\/api\/auth\/(password-reset\/confirm|email-verification\/confirm)$/, ({ body }) =>

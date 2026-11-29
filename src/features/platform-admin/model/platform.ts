@@ -597,11 +597,18 @@ export const reasonSchema = z
   );
 
 /**
- * Retraits : l'approbation déclenche un versement, désactivée tant que le propriétaire n'a pas
- * validé le versement (règle du document de conventions). La file reste consultable.
+ * Retraits au-dessus du seuil : un administrateur plateforme approuve (le versement part) ou refuse
+ * (l'argent revient au solde du gérant) sous 2 jours (décision du fondateur, 2026-11-29).
  */
-export const WITHDRAWAL_DECISIONS_ENABLED = false;
+export const WITHDRAWAL_DECISION_DELAY_DAYS = 2;
 export const withdrawalApprovalConfirmation = "APPROVE_WITHDRAWAL";
+
+/** Date limite de décision d'un retrait en attente : demande + {@link WITHDRAWAL_DECISION_DELAY_DAYS}. */
+export function withdrawalDecideBy(requestedAt: string): string {
+  return new Date(
+    Date.parse(requestedAt) + WITHDRAWAL_DECISION_DELAY_DAYS * 86_400_000,
+  ).toISOString();
+}
 export type WithdrawalDecision = "approve" | "reject";
 export type AnomalyAction = "review" | "resolve";
 
