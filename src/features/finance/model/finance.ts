@@ -162,6 +162,9 @@ export function withdrawalTimeline(w: Withdrawal): TimelineStep[] {
   steps.push({
     id: "approved",
     title: approved ? "Accepté" : "En attente d’accord",
+    description: approved
+      ? undefined
+      : "Ronetz l’accepte ou le refuse sous 2 jours ; le montant reste réservé.",
     at: approved ? w.decidedAt : undefined,
     upcoming: !approved,
   });

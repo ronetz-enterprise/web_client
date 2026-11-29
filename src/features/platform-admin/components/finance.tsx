@@ -25,6 +25,7 @@ import {
   usePaymentAnomalies,
   usePlatformWithdrawals,
   useAnomalyAction,
+  useWithdrawalDecision,
   WITHDRAWAL_PAGE_SIZE,
 } from "../api/platform";
 import {
@@ -38,8 +39,9 @@ import {
   withdrawalStatusLabels,
   withdrawalStatusOptions,
   withdrawalStatusTones,
-  WITHDRAWAL_DECISIONS_ENABLED,
+  withdrawalDecideBy,
   type AnomalyAction,
+  type WithdrawalDecision,
   type PaymentAnomaly,
   type PlatformSession,
   type PlatformWithdrawal,
@@ -54,13 +56,45 @@ const STATUS_CHIPS = withdrawalStatusOptions.map((value) => ({
   label: withdrawalStatusLabels[value],
 }));
 
+const WITHDRAWAL_COPY: Record<
+  WithdrawalDecision,
+  { title: string; submit: string; consequences: string[]; done: string }
+> = {
+  approve: {
+    title: "Approuver ce retrait",
+    submit: "Approuver et verser",
+    consequences: [
+      "Le versement Mobile Money part tout de suite vers le numéro du gérant : il ne peut pas être annulé.",
+      "Avant d'approuver : rapprochement des derniers jours juste et solde du service de versement suffisant.",
+      "Le motif est inscrit au journal.",
+    ],
+    done: "Retrait approuvé : le versement est en cours.",
+  },
+  reject: {
+    title: "Refuser ce retrait",
+    submit: "Refuser",
+    consequences: [
+      "Rien n'est versé : le montant revient au solde disponible du gérant.",
+      "Prévenez le gérant du refus et de son motif.",
+      "Le motif est inscrit au journal.",
+    ],
+    done: "Retrait refusé : le montant est rendu au gérant.",
+  },
+};
+
 function WithdrawalPanel({
+  session,
   withdrawal,
   organization,
 }: {
+  session: PlatformSession;
   withdrawal: PlatformWithdrawal;
   organization: string;
 }) {
+  const canDecide = platformCapabilities(session).canApproveWithdrawals;
+  const mutation = useWithdrawalDecision();
+  const [pending, setPending] = useState<WithdrawalDecision | null>(null);
+  const awaiting = withdrawal.status === "PENDING_APPROVAL";
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
@@ -87,6 +121,14 @@ function WithdrawalPanel({
             `${label(networkLabels, withdrawal.network)} · ${withdrawal.maskedMsisdn}`,
           ],
           ["Demandé le", formatDateTime(withdrawal.requestedAt)],
+          ...(awaiting
+            ? ([
+                [
+                  "À décider avant le",
+                  formatDateTime(withdrawalDecideBy(withdrawal.requestedAt)),
+                ],
+              ] as [string, string][])
+            : []),
           ...(withdrawal.decidedAt
             ? ([["Décidé le", formatDateTime(withdrawal.decidedAt)]] as [
                 string,
@@ -111,14 +153,51 @@ function WithdrawalPanel({
           {withdrawal.failureReason}
         </p>
       ) : null}
-      {withdrawal.status === "PENDING_APPROVAL" &&
-      !WITHDRAWAL_DECISIONS_ENABLED ? (
+      {awaiting && pending ? (
+        <DecisionPanel
+          title={WITHDRAWAL_COPY[pending].title}
+          consequences={WITHDRAWAL_COPY[pending].consequences}
+          submitLabel={WITHDRAWAL_COPY[pending].submit}
+          irreversible={pending === "approve"}
+          busy={mutation.isPending}
+          error={mutation.error}
+          onCancel={() => {
+            mutation.reset();
+            setPending(null);
+          }}
+          onSubmit={(reason) =>
+            mutation.mutate(
+              { withdrawalId: withdrawal.id, decision: pending, reason },
+              {
+                onSuccess: () => {
+                  toast.success(WITHDRAWAL_COPY[pending].done);
+                  setPending(null);
+                },
+              },
+            )
+          }
+        />
+      ) : awaiting && canDecide ? (
+        <div className="flex flex-wrap gap-2">
+          <Button className="h-11 md:h-9" onClick={() => setPending("approve")}>
+            Approuver
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 md:h-9"
+            onClick={() => setPending("reject")}
+          >
+            Refuser
+          </Button>
+        </div>
+      ) : awaiting ? (
         <p
           role="note"
           className="rounded-md border border-border bg-muted p-3 text-sm"
         >
-          Les retraits seront bientôt disponibles. Cette demande reste en
-          attente : aucune décision ne peut encore être prise ici.
+          Votre compte ne permet pas de décider des retraits. Un administrateur
+          habilité doit approuver ou refuser cette demande avant le{" "}
+          {formatDateTime(withdrawalDecideBy(withdrawal.requestedAt))}.
         </p>
       ) : null}
     </div>
@@ -229,6 +308,8 @@ function Withdrawals({ session }: { session: PlatformSession }) {
       detail={
         current ? (
           <WithdrawalPanel
+            key={current.id}
+            session={session}
             withdrawal={current}
             organization={names.get(current.organizationId) ?? "Organisation"}
           />

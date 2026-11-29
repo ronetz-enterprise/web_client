@@ -109,6 +109,8 @@ export function WithdrawalsPanel({
             >
               <span>
                 Retrait de <Amount value={w.amount} /> en attente d’accord.
+                Ronetz l’accepte ou le refuse sous 2 jours ; le montant reste
+                réservé.
               </span>
               <Button
                 variant="outline"

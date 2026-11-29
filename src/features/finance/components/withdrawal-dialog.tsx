@@ -45,8 +45,8 @@ import { useRequestWithdrawal } from "../queries/finance";
 
 /**
  * Demande de retrait vers Mobile Money. Rendue uniquement quand `WITHDRAWALS_ENABLED` est vrai
- * (voir `config.ts`) : aujourd'hui, la page affiche à la place « Les retraits seront bientôt
- * disponibles. ».
+ * (voir `config.ts`). Si le serveur a coupé les retraits, sa réponse `WITHDRAWALS_DISABLED`
+ * s'affiche avec `WITHDRAWALS_UNAVAILABLE_MESSAGE` (temporaire, solde conservé).
  */
 export function WithdrawalDialog({ balance }: { balance: Balance }) {
   const id = useId();
