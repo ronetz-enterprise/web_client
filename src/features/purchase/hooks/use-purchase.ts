@@ -23,6 +23,8 @@ import {
   purchaseStage,
 } from "../model/purchase-progress";
 import {
+  checkoutIdempotencyKey,
+  clearCheckoutIdempotencyKey,
   readPurchaseSession,
   savePurchaseSession,
   updatePurchaseSession,
@@ -72,11 +74,17 @@ export function useStartPurchase(siteId: string, offerId: string) {
     retry: false,
     mutationFn: async (values: PaymentFormValues) => {
       const phoneNumber = toInternational(values.phone);
-      const checkout = await createCheckout(siteId, {
-        offerId,
-        phoneNumber,
-        email: values.email === "" ? null : values.email,
-      });
+      const idempotencyKey = checkoutIdempotencyKey(siteId, offerId);
+      const checkout = await createCheckout(
+        siteId,
+        {
+          offerId,
+          phoneNumber,
+          email: values.email === "" ? null : values.email,
+        },
+        idempotencyKey,
+      );
+      clearCheckoutIdempotencyKey(siteId, offerId);
       const session: PurchaseSession = {
         purchaseId: checkout.purchase.id,
         siteId,

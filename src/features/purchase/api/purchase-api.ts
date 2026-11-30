@@ -87,12 +87,14 @@ function id(value: string) {
 export async function createCheckout(
   siteId: string,
   body: { offerId: string; phoneNumber: string; email: string | null },
+  idempotencyKey: string,
 ) {
   return parse(
     checkoutSchema,
     await httpClient(`/api/public/sites/${id(siteId)}/checkout`, {
       method: "POST",
       credentials: "omit",
+      headers: { "Idempotency-Key": idempotencyKey },
       body: {
         offerId: id(body.offerId),
         phoneNumber: body.phoneNumber,
