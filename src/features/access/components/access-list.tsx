@@ -27,6 +27,7 @@ import { accessErrorMessage } from "../formatters/errors";
 import {
   accessDisplayState,
   matchesFilter,
+  matchesSearch,
   type AccessFilter,
   type AccessGrant,
 } from "../model/access-grant";
@@ -46,10 +47,6 @@ const CHIPS: { value: AccessFilter; label: string }[] = [
   { value: "expired", label: "Expirés" },
   { value: "suspended", label: "Suspendus" },
 ];
-
-function normalize(s: string) {
-  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-}
 
 /** Liste des accès : cartes-lignes groupées par jour, recherche, puces, panneau poussé `?acces=`. */
 const RECENT_LIMIT = 100;
@@ -85,10 +82,7 @@ export function AccessList() {
       content.filter(
         (g) =>
           matchesFilter(g, chip, now) &&
-          (!search ||
-            normalize(`${g.username ?? ""} ${siteName(g.siteId)}`).includes(
-              normalize(search),
-            )),
+          matchesSearch(g, search, siteName(g.siteId)),
       ),
     [content, chip, search, siteName, now],
   );
@@ -133,7 +127,7 @@ export function AccessList() {
                 setSearch(v);
                 setPage(1);
               }}
-              searchLabel="Rechercher un identifiant ou un site"
+              searchLabel="Rechercher un identifiant, une référence ou un site"
               chips={CHIPS.map((c) => ({
                 value: c.value,
                 label: c.label,

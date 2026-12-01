@@ -179,6 +179,20 @@ function Loaded({
       label: "Origine",
       value: `${accessGrantLabel(accessSourceLabels, grant.sourceType)} · ${accessGrantLabel(accessSubjectLabels, grant.subjectType)}`,
     },
+    ...(grant.sourceType === "PAID_ORDER" && grant.sourceId
+      ? [
+          {
+            icon: Tag01Icon,
+            label: "Référence",
+            value: (
+              <CopyId
+                value={grant.sourceId.slice(0, 8).toUpperCase()}
+                label="la référence"
+              />
+            ),
+          },
+        ]
+      : []),
   ];
   const steps: DetailStep[] = [
     {
