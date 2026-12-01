@@ -162,6 +162,27 @@ export function validityUsage(grant: AccessGrant, now = Date.now()) {
   return { elapsed: Math.min(total, Math.max(0, now - start)), total };
 }
 
+function normalize(s: string) {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * Identifiant, site, ou référence de l'achat (P-05) : un client qui a payé sans obtenir son
+ * accès montre au gérant les 8 premiers caractères de son achat (voir `purchase-tracking.tsx`,
+ * `session.purchaseId.slice(0, 8)`), identiques au début de `sourceId` pour une source
+ * `PAID_ORDER`. Sans recherche, tout correspond.
+ */
+export function matchesSearch(
+  grant: AccessGrant,
+  search: string,
+  siteName: string,
+) {
+  if (!search) return true;
+  return normalize(
+    `${grant.username ?? ""} ${siteName} ${grant.sourceId ?? ""}`,
+  ).includes(normalize(search));
+}
+
 /** « Expire bientôt » : actif et fin dans l'heure. */
 export const EXPIRING_SOON_MS = 60 * 60 * 1000;
 export type AccessFilter =

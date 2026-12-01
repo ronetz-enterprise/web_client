@@ -60,6 +60,38 @@ export function updatePurchaseSession(
 }
 
 /**
+ * Clé d'idempotence du récapitulatif ouvert pour cette offre : un nouvel essai de la même
+ * création (réseau lent, double clic) renvoie le même achat plutôt que d'en créer un second
+ * (C6 / F-03). Effacée une fois l'achat créé, pour qu'un futur achat distinct en obtienne une
+ * neuve.
+ */
+const checkoutIdempotencyKeyName = (siteId: string, offerId: string) =>
+  `ronetz.checkout-key.${siteId}.${offerId}`;
+
+export function checkoutIdempotencyKey(siteId: string, offerId: string) {
+  const name = checkoutIdempotencyKeyName(siteId, offerId);
+  try {
+    const existing = window.sessionStorage.getItem(name);
+    if (existing) return existing;
+    const generated = crypto.randomUUID();
+    window.sessionStorage.setItem(name, generated);
+    return generated;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+export function clearCheckoutIdempotencyKey(siteId: string, offerId: string) {
+  try {
+    window.sessionStorage.removeItem(
+      checkoutIdempotencyKeyName(siteId, offerId),
+    );
+  } catch {
+    // Sans stockage, il n'y avait rien à garder non plus.
+  }
+}
+
+/**
  * Page de connexion du hotspot d'où vient le client (`?login=` posé par le portail du routeur).
  * Seule une adresse de réseau local est retenue.
  */
