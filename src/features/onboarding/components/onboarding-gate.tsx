@@ -18,9 +18,12 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   // Adresse non confirmée : l'API refuse tout le reste, on mène à l'écran de confirmation.
   const principal = usePrincipal();
   const unverified = principal.data?.emailVerified === false;
+  // L'administrateur plateforme n'a pas d'organisation : il n'entre jamais dans l'espace gérant.
+  const platformAdmin = principal.data?.platformAdmin === true;
   useEffect(() => {
-    if (unverified) router.replace(routes.verifyEmail());
-  }, [unverified, router]);
+    if (platformAdmin) router.replace(routes.admin());
+    else if (unverified) router.replace(routes.verifyEmail());
+  }, [platformAdmin, unverified, router]);
 
   useEffect(() => {
     if (signedOut)
@@ -29,7 +32,7 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
       );
   }, [signedOut, pathname, router]);
 
-  if (!ready || unverified)
+  if (!ready || unverified || platformAdmin)
     return (
       <div
         role="status"

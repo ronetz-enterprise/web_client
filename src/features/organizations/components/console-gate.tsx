@@ -43,10 +43,13 @@ export function ConsoleGate({ children }: { children: ReactNode }) {
   // Adresse non confirmée : l'API refuse tout le reste, on mène à l'écran de confirmation.
   const principal = usePrincipal();
   const unverified = principal.data?.emailVerified === false;
+  // L'administrateur plateforme n'a pas d'organisation : il n'entre jamais dans l'espace gérant.
+  const platformAdmin = principal.data?.platformAdmin === true;
   useEffect(() => {
-    if (unverified) router.replace(routes.verifyEmail());
-  }, [unverified, router]);
-  const memberships = useMemberships();
+    if (platformAdmin) router.replace(routes.admin());
+    else if (unverified) router.replace(routes.verifyEmail());
+  }, [platformAdmin, unverified, router]);
+  const memberships = useMemberships(!platformAdmin);
 
   useEffect(() => {
     if (signedOut) {
@@ -73,7 +76,7 @@ export function ConsoleGate({ children }: { children: ReactNode }) {
   }, [needsOnboarding, needsChoice, router]);
 
   if (auth.status === "unavailable") return <SessionRecovery />;
-  if (auth.status === "initializing" || signedOut || unverified)
+  if (auth.status === "initializing" || signedOut || unverified || platformAdmin)
     return <Loading />;
   if (memberships.isError)
     return (
