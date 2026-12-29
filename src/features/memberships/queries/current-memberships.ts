@@ -38,11 +38,13 @@ export function selectionTarget(items: Membership[]) {
       : "select";
 }
 
-export function useMemberships() {
+export function useMemberships(enabled = true) {
   const auth = useAuth();
   return useQuery({
     queryKey: membershipKeys.mine,
-    enabled: auth.status === "authenticated" || auth.status === "refreshing",
+    enabled:
+      enabled &&
+      (auth.status === "authenticated" || auth.status === "refreshing"),
     staleTime: 0,
     retry: false,
     refetchOnWindowFocus: true,
