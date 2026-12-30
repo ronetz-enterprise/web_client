@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { offerKeys } from "@/features/offer/hooks/use-offers";
 import { useAuth } from "@/features/authentication/hooks/auth-provider";
 import { useOrganization } from "@/features/organizations/hooks/organization-context";
 import { ApiError } from "@/lib/api-error";
@@ -128,7 +129,12 @@ export function useSiteChange() {
       );
       return null;
     },
+    // Les sites sont aussi lus sous la clé des offres (liste des sites, guide de démarrage) :
+    // sans cette seconde invalidation, « Créer un site » restait à faire après la création.
     onSettled: () =>
-      client.invalidateQueries({ queryKey: siteKeys.all(organizationId) }),
+      Promise.all([
+        client.invalidateQueries({ queryKey: siteKeys.all(organizationId) }),
+        client.invalidateQueries({ queryKey: offerKeys.sites(organizationId) }),
+      ]),
   });
 }
