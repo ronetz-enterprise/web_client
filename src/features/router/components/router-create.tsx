@@ -3,8 +3,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Location01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -126,8 +124,14 @@ export function RouterCreateScreen() {
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Location01Icon} aria-hidden />
+          <EmptyMedia>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/illustrations/boutique.svg"
+              alt=""
+              width={96}
+              height={96}
+            />
           </EmptyMedia>
           <EmptyTitle>
             {sites.data.length === 0
