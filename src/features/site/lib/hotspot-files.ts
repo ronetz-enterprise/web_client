@@ -9,15 +9,16 @@
  * Les variables `$(…)` sont celles du Hotspot MikroTik ; le routeur les remplace à l'affichage.
  */
 
-/** Adresse publique du site Ronetz (page d'achat). */
+/** Adresse de la page d'achat : l'application, pas le site vitrine (ronetz.com), qui n'a pas de /connect. */
 export const PUBLIC_ORIGIN = (
-  process.env.NEXT_PUBLIC_PUBLIC_ORIGIN ?? "https://ronetz.com"
+  process.env.NEXT_PUBLIC_PUBLIC_ORIGIN ?? "https://platform.ronetz.com"
 ).replace(/\/+$/, "");
 
-/** Domaines à ouvrir avant connexion : le site et son API. */
+/** Domaines à ouvrir avant connexion : la page d'achat, le site vitrine et l'API. */
 export function walledGardenHosts(origin = PUBLIC_ORIGIN) {
   const host = new URL(origin).hostname.replace(/^www\./, "");
-  return [host, `www.${host}`, `api.${host}`];
+  const domain = host.split(".").slice(-2).join(".");
+  return [...new Set([host, domain, `www.${domain}`, `api.${domain}`])];
 }
 
 const html = (value: string) =>

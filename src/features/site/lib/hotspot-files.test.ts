@@ -31,6 +31,18 @@ describe("page de connexion du Hotspot", () => {
     expect(page).toContain("Wi-Fi Cyber Akwa");
   });
 
+  it("mène par défaut à l'application, pas au site vitrine", () => {
+    expect(hotspotLoginHtml(site)).toContain(
+      `href="https://platform.ronetz.com/connect/${site.id}"`,
+    );
+    expect(walledGardenHosts()).toEqual([
+      "platform.ronetz.com",
+      "ronetz.com",
+      "www.ronetz.com",
+      "api.ronetz.com",
+    ]);
+  });
+
   it("neutralise le nom du site (HTML et variables MikroTik)", () => {
     const page = hotspotLoginHtml(
       { id: site.id, name: '<b>$(username)"x' },
