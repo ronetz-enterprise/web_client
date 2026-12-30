@@ -10,6 +10,9 @@ const EXPECTED =
   '/ip firewall filter remove [find where comment="ronetz-coa"]\n' +
   '/radius remove [find where comment="ronetz-radius"]\n' +
   '/ip route remove [find where comment="ronetz-radius"]\n' +
+  '/ip hotspot walled-garden remove [find where !dynamic and comment~"^ronetz"]\n' +
+  '/ip hotspot walled-garden ip remove [find where !dynamic and comment~"^ronetz"]\n' +
+  ':foreach f in=[/file find where name~"login-avant-ronetz.html"] do={ :local old [/file get $f name]; :local page ([:pick $old 0 [:find $old "login-avant-ronetz"]] . "login.html"); /file remove [find where name=$page]; /file set $f name=$page }\n' +
   ':if ([:len [/interface wireguard find where name="wg0"]] > 0) do={ /interface wireguard peers remove [find where interface=wg0]; /ip address remove [find where interface=wg0]; /interface wireguard remove [find where name="wg0"] }\n' +
   ':if ([:len [/radius find where service~"hotspot"]] = 0) do={ /ip hotspot profile set [find where use-radius=yes] use-radius=no; /radius incoming set accept=no }\n' +
   ':put "Ronetz: retire de ce routeur. Votre portail Wi-Fi n\'utilise plus Ronetz : creez vos propres comptes (IP > Hotspot > Users) ou desactivez le portail (IP > Hotspot)."\n';
@@ -38,7 +41,7 @@ afterEach(cleanup);
 describe("ROUTER_REMOVAL_COMMANDS", () => {
   it("reste identique au bloc testé sur routeur, au caractère près", () => {
     expect(ROUTER_REMOVAL_COMMANDS).toBe(EXPECTED);
-    expect(ROUTER_REMOVAL_COMMANDS.split("\n")).toHaveLength(9);
+    expect(ROUTER_REMOVAL_COMMANDS.split("\n")).toHaveLength(12);
   });
 });
 

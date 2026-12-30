@@ -23,8 +23,8 @@ export function RouterRemovalSection({ router }: { router: Router }) {
           multiline
         />
         <p className="text-muted-foreground">
-          Retire le tunnel et le serveur d&apos;authentification Ronetz ; vos
-          autres réglages ne sont pas modifiés.
+          Retire la liaison avec Ronetz et remet votre ancienne page de
+          connexion Wi-Fi ; vos autres réglages ne sont pas modifiés.
         </p>
       </div>
     </RecordSection>

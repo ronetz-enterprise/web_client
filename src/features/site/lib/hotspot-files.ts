@@ -6,6 +6,9 @@
  * - `ronetz-walled-garden.rsc` : autorise le site Ronetz avant connexion (HTTP et HTTPS), pour que
  *   le client puisse acheter. Relançable sans doublon (entrées marquées « ronetz »).
  *
+ * La commande d'installation du routeur pose les deux (modèle `portal-v1.rsc.tpl` de l'agent, qui lit
+ * la page sur `/connect/<site>/login.html`) ; garder les mêmes domaines des deux côtés.
+ *
  * Les variables `$(…)` sont celles du Hotspot MikroTik ; le routeur les remplace à l'affichage.
  */
 
