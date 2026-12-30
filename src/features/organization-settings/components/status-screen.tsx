@@ -21,7 +21,7 @@ export function StatusScreen({
 }) {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background px-6 py-12 text-center text-foreground">
-      <LogoMark className="size-8 text-signal" />
+      <LogoMark className="size-8 text-primary" />
       <div className="max-w-md space-y-2">
         {code ? (
           <p className="tnum text-sm font-medium text-muted-foreground">

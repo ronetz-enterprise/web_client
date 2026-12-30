@@ -75,7 +75,7 @@ const colors = [
   ["Texte", "bg-foreground", "Encre"],
   ["Texte discret", "bg-muted-foreground", "Ardoise"],
   ["Trait", "bg-border", "Brume"],
-  ["Action", "bg-primary", "Émeraude / Signal"],
+  ["Action", "bg-primary", "Vert Ronetz"],
   ["Menthe", "bg-accent", "Sélection"],
   ["Forêt", "bg-forest", "Bandeaux"],
   ["Succès", "bg-success", "En ligne"],

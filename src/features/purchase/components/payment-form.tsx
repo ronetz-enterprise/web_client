@@ -104,7 +104,7 @@ export function ChannelList({
               icon={ArrowRight01Icon}
               strokeWidth={2}
               aria-hidden="true"
-              className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+              className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-signal"
             />
           </button>
         </li>
@@ -176,8 +176,8 @@ export function PaymentForm({
                   className={cn(
                     "relative flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border bg-card px-3 py-3 text-sm shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] transition-[border-color,background-color] duration-200 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
                     checked
-                      ? "border-primary bg-primary/5"
-                      : "border-border/70 hover:border-primary/40",
+                      ? "border-signal bg-primary/5"
+                      : "border-border/70 hover:border-signal/40",
                   )}
                 >
                   <input
@@ -195,7 +195,7 @@ export function PaymentForm({
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
                       checked
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-signal bg-primary text-primary-foreground"
                         : "border-border bg-background",
                     )}
                   >

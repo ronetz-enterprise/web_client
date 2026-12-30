@@ -94,7 +94,7 @@ export function hotspotLoginHtml(
 <meta http-equiv="expires" content="-1">
 <title>Wi-Fi ${name}</title>
 <style>
-:root{--paper:#fff;--field:#c5d5c2;--ink:#0b3332;--muted:#516866;--line:#dde8d8;--bg:#f7fcf2;--brand:#09854f;--brand-ink:var(--paper);--danger:#b42318;--danger-bg:#fdecec}
+:root{--paper:#fff;--field:#c5d5c2;--ink:#1b3115;--muted:#5b6757;--line:#dde8d8;--bg:#f7fcf2;--brand:#76c741;--brand-ink:var(--ink);--focus:#327400;--danger:#b42318;--danger-bg:#fdecec}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
 main{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -104,7 +104,7 @@ h1{font-size:21px;line-height:1.3;margin:20px 0 4px}
 p.lead{margin:0 0 20px;color:var(--muted)}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 input{width:100%;height:46px;border:1px solid var(--field);border-radius:9px;padding:0 12px;font:inherit;background:var(--paper);color:var(--ink)}
-input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+input:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
 button,.buy{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:9px;font:600 15px/1 inherit;text-decoration:none;cursor:pointer}
 button{margin-top:20px;border:0;background:var(--brand);color:var(--brand-ink)}
 .sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:22px 0 12px}

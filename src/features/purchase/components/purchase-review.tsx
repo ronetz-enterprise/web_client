@@ -155,7 +155,7 @@ export function PurchaseReview({
               </span>
               <Link
                 href={reviewPath}
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="text-sm font-medium text-signal underline-offset-4 hover:underline"
               >
                 Changer
               </Link>
