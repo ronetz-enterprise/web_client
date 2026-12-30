@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,7 +19,10 @@ import {
   type Router,
   type SetupStage,
 } from "../model/router";
-import { useRouterScriptDownload } from "../queries/routers";
+import {
+  useRouterInstallLink,
+  useRouterScriptDownload,
+} from "../queries/routers";
 import { useRouterCommands } from "./router-commands";
 import { useOrganization } from "@/features/organizations/hooks/organization-context";
 
@@ -138,7 +141,18 @@ function Step({ index, children }: { index: number; children: ReactNode }) {
   );
 }
 
-function CopyLine({ value }: { value: string }) {
+export function CopyLine({
+  value,
+  label = "Copier la ligne",
+  doneLabel = "Ligne copiée",
+  multiline = false,
+}: {
+  value: string;
+  label?: string;
+  doneLabel?: string;
+  /** Bloc de plusieurs lignes : on garde les retours à la ligne. */
+  multiline?: boolean;
+}) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   async function copy() {
     try {
@@ -150,19 +164,27 @@ function CopyLine({ value }: { value: string }) {
   }
   return (
     <div className="space-y-2">
-      <code className="block rounded-md border bg-background px-3 py-2 font-mono text-xs break-all select-all">
-        {value}
-      </code>
+      {multiline ? (
+        <pre className="max-h-64 overflow-auto rounded-md border bg-background px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all select-all">
+          {value}
+        </pre>
+      ) : (
+        <code className="block rounded-md border bg-background px-3 py-2 font-mono text-xs break-all select-all">
+          {value}
+        </code>
+      )}
       <Button
         variant="outline"
         className="h-11 w-full sm:w-auto md:h-9"
         onClick={() => void copy()}
       >
-        {state === "done" ? "Ligne copiée" : "Copier la ligne"}
+        {state === "done" ? doneLabel : label}
       </Button>
       <p role="status" className="text-xs text-muted-foreground">
         {state === "failed"
-          ? "Copie impossible : sélectionnez la ligne et copiez-la à la main."
+          ? multiline
+            ? "Copie impossible : sélectionnez le texte et copiez-le à la main."
+            : "Copie impossible : sélectionnez la ligne et copiez-la à la main."
           : ""}
       </p>
     </div>
@@ -259,101 +281,23 @@ export function RouterSetupGuide({
       </>
     );
   } else if (stage.step === 2) {
-    title = "Installez le script sur votre routeur";
-    const file = artifactFileName(router);
+    title = "Reliez votre routeur";
     body = (
-      <>
-        {script.expired ? (
-          <Alert variant="destructive" role="alert">
-            <AlertTitle>Le code a expiré</AlertTitle>
-            <AlertDescription>
-              <p>
-                Un script n&apos;est valable que 15 minutes. Préparez-en un
-                nouveau pour continuer.
-              </p>
-              {caps.artifact ? (
-                <Button
-                  className="mt-3 h-11 md:h-9"
-                  disabled={commands.pending}
-                  onClick={async () => {
-                    if (await commands.send("artifact")) {
-                      script.reset();
-                      setDownloaded(false);
-                    }
-                  }}
-                >
-                  {commands.pending ? "Envoi…" : "Préparer un nouveau script"}
-                </Button>
-              ) : null}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        <ol className="space-y-4">
-          <Step index={1}>
-            <p>
-              Téléchargez votre script. Il reste valable 15 minutes et ne se
-              partage avec personne.
-            </p>
-            {caps.download ? (
-              <Button
-                className="h-11 w-full sm:w-auto md:h-9"
-                disabled={script.pending}
-                onClick={async () => setDownloaded(await script.download())}
-              >
-                {script.pending
-                  ? "Téléchargement…"
-                  : downloaded
-                    ? "Télécharger à nouveau"
-                    : "Télécharger le script"}
-              </Button>
-            ) : null}
-            {script.error && !script.expired ? (
-              <p role="alert" className="text-destructive">
-                {toUserMessage(script.error)}
-              </p>
-            ) : null}
-          </Step>
-          <Step index={2}>
-            <p>
-              Branchez votre téléphone ou votre ordinateur au routeur (par câble
-              ou par le Wi-Fi du routeur). Ouvrez l&apos;application{" "}
-              <strong className="font-medium">WinBox</strong>, puis
-              connectez-vous au routeur avec son identifiant et son mot de
-              passe.
-            </p>
-          </Step>
-          <Step index={3}>
-            <p>
-              Dans WinBox, ouvrez <strong className="font-medium">Files</strong>{" "}
-              et déposez-y le fichier{" "}
-              <code className="font-mono text-xs break-all">{file}</code>.
-            </p>
-          </Step>
-          <Step index={4}>
-            <p>
-              Dans WinBox, ouvrez la fenêtre de commande (le bouton{" "}
-              <strong className="font-medium">« New Terminal »</strong>, dans le
-              menu de gauche). Collez la ligne ci-dessous, puis appuyez sur
-              Entrée.
-            </p>
-            <CopyLine value={importCommand(router)} />
-          </Step>
-          <Step index={5}>
-            <p>
-              Revenez ici et attendez : la suite s&apos;affiche toute seule dès
-              que votre routeur répond.
-            </p>
-            {refresh}
-          </Step>
-        </ol>
-        <p className="text-xs text-muted-foreground">
-          Votre routeur doit avoir la version {routerOsMinimum} ou plus récente
-          de son logiciel. Si vous ne connaissez pas son mot de passe,
-          demandez-le à la personne qui l&apos;a installé : sans lui,
-          l&apos;installation ne peut pas continuer. N&apos;effacez pas la
-          configuration du routeur.
-        </p>
-      </>
+      <InstallLineStep
+        router={router}
+        canGenerate={caps.installLink}
+        refresh={refresh}
+        fallback={
+          <LegacyScriptSteps
+            router={router}
+            caps={caps}
+            commands={commands}
+            script={script}
+            downloaded={downloaded}
+            setDownloaded={setDownloaded}
+          />
+        }
+      />
     );
   } else {
     title = "En attente du premier signal";
@@ -376,5 +320,248 @@ export function RouterSetupGuide({
     <SetupSteps current={stage.step} title={title}>
       {body}
     </SetupSteps>
+  );
+}
+
+/** Vrai dès que l'heure limite est passée ; se met à jour tout seul au bon moment. */
+function useExpired(expiresAt: string | undefined) {
+  const [now, setNow] = useState(() => Date.now());
+  const limit = expiresAt ? Date.parse(expiresAt) : NaN;
+  useEffect(() => {
+    if (Number.isNaN(limit)) return;
+    const wait = limit - Date.now();
+    if (wait <= 0) return;
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.min(wait + 50, 2 ** 31 - 1),
+    );
+    return () => clearTimeout(timer);
+  }, [limit]);
+  return !Number.isNaN(limit) && now >= limit;
+}
+
+/**
+ * Étape « Installer » : une seule ligne à coller dans le routeur, générée dès l'arrivée.
+ * L'ancien parcours par fichier reste accessible en secours (vieux routeurs).
+ */
+function InstallLineStep({
+  router,
+  canGenerate,
+  refresh,
+  fallback,
+}: {
+  router: Router;
+  canGenerate: boolean;
+  refresh: ReactNode;
+  fallback: ReactNode;
+}) {
+  const install = useRouterInstallLink(router);
+  const expired = useExpired(install.link?.expiresAt);
+  const [showFallback, setShowFallback] = useState(false);
+  const started = useRef(false);
+  const { generate } = install;
+
+  useEffect(() => {
+    if (started.current || !canGenerate) return;
+    started.current = true;
+    void generate();
+  }, [canGenerate, generate]);
+
+  const regenerate = (
+    <Button
+      className="h-11 w-full sm:w-auto md:h-9"
+      disabled={install.pending}
+      onClick={() => void generate()}
+    >
+      {install.pending ? "Préparation…" : "Générer une nouvelle ligne"}
+    </Button>
+  );
+
+  let line: ReactNode;
+  if (!canGenerate) {
+    line = (
+      <p className="text-muted-foreground">
+        Seul le propriétaire du compte peut relier ce routeur.
+      </p>
+    );
+  } else if (install.error) {
+    line = (
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">{toUserMessage(install.error)}</p>
+        {regenerate}
+      </div>
+    );
+  } else if (!install.link || (install.pending && !expired)) {
+    line = (
+      <p className="flex items-center gap-2 text-muted-foreground">
+        <Spinner />
+        Préparation de votre ligne…
+      </p>
+    );
+  } else if (expired) {
+    line = (
+      <Alert role="alert">
+        <AlertTitle>Cette ligne n&apos;est plus valable</AlertTitle>
+        <AlertDescription>
+          <p>
+            Une ligne ne sert qu&apos;une fois et pendant 15 minutes. Générez-en
+            une nouvelle pour continuer.
+          </p>
+          <div className="mt-3">{regenerate}</div>
+        </AlertDescription>
+      </Alert>
+    );
+  } else {
+    line = (
+      <>
+        <CopyLine value={install.link.command} />
+        <p className="text-xs text-muted-foreground">
+          Valable 15 minutes, une seule fois. Ne la partagez avec personne.
+        </p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ol className="space-y-4">
+        <Step index={1}>
+          <p>Branchez le câble Internet sur le port 1 du routeur.</p>
+        </Step>
+        <Step index={2}>
+          <p>
+            Dans l&apos;application{" "}
+            <strong className="font-medium">WinBox</strong>, ouvrez{" "}
+            <strong className="font-medium">« New Terminal »</strong>.
+          </p>
+        </Step>
+        <Step index={3}>
+          <p>Collez la ligne ci-dessous, puis appuyez sur Entrée.</p>
+          {line}
+        </Step>
+      </ol>
+      {install.link && !expired ? (
+        <div className="space-y-3">
+          <p
+            role="status"
+            className="flex items-center gap-2 text-muted-foreground"
+          >
+            <Spinner />
+            En attente de votre routeur… La suite s&apos;affiche toute seule.
+          </p>
+          {refresh}
+        </div>
+      ) : null}
+      <div className="space-y-4">
+        <button
+          type="button"
+          aria-expanded={showFallback}
+          className="min-h-11 text-left text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground md:min-h-0"
+          onClick={() => setShowFallback((v) => !v)}
+        >
+          La ligne ne fonctionne pas ?
+        </button>
+        {showFallback ? (
+          <div className="space-y-4 rounded-md border bg-background p-4">
+            <p className="text-muted-foreground">
+              Sur les routeurs plus anciens, passez par un fichier à déposer
+              dans le routeur.
+            </p>
+            {fallback}
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/** Ancien parcours par fichier, gardé en secours pour les vieux routeurs. */
+function LegacyScriptSteps({
+  router,
+  caps,
+  commands,
+  script,
+  downloaded,
+  setDownloaded,
+}: {
+  router: Router;
+  caps: ReturnType<typeof routerCapabilities>;
+  commands: ReturnType<typeof useRouterCommands>;
+  script: ReturnType<typeof useRouterScriptDownload>;
+  downloaded: boolean;
+  setDownloaded: (value: boolean) => void;
+}) {
+  const file = artifactFileName(router);
+  return (
+    <>
+      {script.expired ? (
+        <Alert variant="destructive" role="alert">
+          <AlertTitle>Le fichier n&apos;est plus valable</AlertTitle>
+          <AlertDescription>
+            <p>
+              Un fichier n&apos;est valable que 15 minutes. Préparez-en un
+              nouveau pour continuer.
+            </p>
+            {caps.artifact ? (
+              <Button
+                variant="outline"
+                className="mt-3 h-11 md:h-9"
+                disabled={commands.pending}
+                onClick={async () => {
+                  if (await commands.send("artifact")) {
+                    script.reset();
+                    setDownloaded(false);
+                  }
+                }}
+              >
+                {commands.pending ? "Envoi…" : "Préparer un nouveau fichier"}
+              </Button>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <ol className="space-y-4">
+        <Step index={1}>
+          <p>Téléchargez le fichier. Il reste valable 15 minutes.</p>
+          {caps.download ? (
+            <Button
+              variant="outline"
+              className="h-11 w-full sm:w-auto md:h-9"
+              disabled={script.pending}
+              onClick={async () => setDownloaded(await script.download())}
+            >
+              {script.pending
+                ? "Téléchargement…"
+                : downloaded
+                  ? "Télécharger à nouveau"
+                  : "Télécharger le fichier"}
+            </Button>
+          ) : null}
+          {script.error && !script.expired ? (
+            <p role="alert" className="text-destructive">
+              {toUserMessage(script.error)}
+            </p>
+          ) : null}
+        </Step>
+        <Step index={2}>
+          <p>
+            Dans WinBox, ouvrez <strong className="font-medium">Files</strong>{" "}
+            et déposez-y le fichier{" "}
+            <code className="font-mono text-xs break-all">{file}</code>.
+          </p>
+        </Step>
+        <Step index={3}>
+          <p>
+            Ouvrez <strong className="font-medium">« New Terminal »</strong>,
+            collez la ligne ci-dessous, puis appuyez sur Entrée.
+          </p>
+          <CopyLine value={importCommand(router)} />
+        </Step>
+      </ol>
+      <p className="text-xs text-muted-foreground">
+        Votre routeur doit avoir la version {routerOsMinimum} ou plus récente de
+        son logiciel. N&apos;effacez pas la configuration du routeur.
+      </p>
+    </>
   );
 }

@@ -139,6 +139,15 @@ export const artifactFileName = (router: Pick<Router, "id" | "name">) => {
   const tail = router.id.replace(/-/g, "").slice(-4);
   return `ronetz-${slug ? `${slug}-` : ""}${tail}.rsc`;
 };
+/** Lien d'installation : une seule ligne à coller dans le routeur, valable 15 minutes. */
+export const installLinkSchema = z.object({
+  code: z.string().min(1).max(128),
+  url: z.url(),
+  command: z.string().min(1).max(2048),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type InstallLink = z.infer<typeof installLinkSchema>;
+
 export const importCommand = (router: Pick<Router, "id" | "name">) =>
   `/import file-name=${artifactFileName(router)}`;
 
@@ -175,6 +184,8 @@ export function routerCapabilities(
     canCreateRouter: owner,
     canEditRouter: !!target,
     download: enrolling && router.configurationArtifactId !== null,
+    installLink:
+      enrolling && router.provisioningStatus === "PENDING_ENROLLMENT",
     provision:
       command &&
       siteReady &&
@@ -189,6 +200,29 @@ export function routerCapabilities(
       command && siteReady && !moving && router.lifecycleStatus === "SUSPENDED",
     revoke: command && router.provisioningStatus !== "REVOKING",
   };
+}
+
+/** Au-delà, un routeur muet est probablement remplacé ou réinstallé sous un autre nom. */
+export const STALE_ROUTER_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Proposer de retirer un routeur installé qui ne donne plus signe de vie depuis plus de 24 h.
+ * Jamais pour un état inconnu (peut venir de Ronetz), un routeur suspendu, en cours d'action
+ * ou jamais installé ; réservé à qui peut le retirer (propriétaire).
+ */
+export function suggestStaleRemoval(
+  router: Router,
+  canRevoke: boolean,
+  now: Date = new Date(),
+) {
+  if (!canRevoke || router.lastSeenAt === null) return false;
+  return (
+    router.lifecycleStatus === "ACTIVE" &&
+    router.provisioningStatus === "REGISTERED" &&
+    router.connectivityStatus === "OFFLINE" &&
+    router.pendingAction === null &&
+    now.getTime() - new Date(router.lastSeenAt).getTime() > STALE_ROUTER_MS
+  );
 }
 
 export const isTrackingState = (router?: Router) =>
@@ -244,12 +278,30 @@ export function formatSince(
     : `${day} à ${time}`;
 }
 
+const pendingLabels: Partial<
+  Record<NonNullable<Router["pendingAction"]>, string>
+> = {
+  SUSPEND: "Suspension en cours…",
+  RESUME: "Reprise en cours…",
+  REVOKE: "Retrait en cours…",
+};
+
 /** Phrase d'état unique, sans terme technique, avec sa teinte et sa famille de filtre. */
 export function routerState(
   router: Router,
   now: Date = new Date(),
   timeZone?: string,
 ): { kind: RouterStateKind; label: string; tone: RouterTone } {
+  // Les ventes s'arrêtent tout de suite, le routeur suit ensuite : on n'affiche pas l'état final avant.
+  const pending = router.pendingAction
+    ? pendingLabels[router.pendingAction]
+    : undefined;
+  if (pending)
+    return {
+      kind: router.pendingAction === "REVOKE" ? "revoked" : "suspended",
+      label: pending,
+      tone: "warning",
+    };
   if (router.lifecycleStatus === "REVOKED")
     return { kind: "revoked", label: "Retiré", tone: "neutral" };
   if (router.lifecycleStatus === "SUSPENDED")
@@ -277,6 +329,9 @@ export function routerState(
   }
   if (router.connectivityStatus === "ONLINE")
     return { kind: "online", label: "En ligne", tone: "success" };
+  // Routeur installé dont Ronetz n'a plus de nouvelles récentes : neutre, pas une panne avérée.
+  if (router.connectivityStatus === "UNKNOWN")
+    return { kind: "offline", label: "État inconnu", tone: "neutral" };
   return {
     kind: "offline",
     label: router.lastSeenAt
@@ -290,14 +345,18 @@ export function routerState(
  * Consigne qui termine toujours un état en cours : le gérant sait quoi faire ou quoi attendre.
  */
 export function routerInstruction(router: Router): string | null {
-  if (router.pendingAction === "SUSPEND")
-    return "Suspension en cours. Rien à faire : cette page se met à jour toute seule.";
+  if (router.pendingAction === "SUSPEND" || router.pendingAction === "REVOKE")
+    return "Les ventes sont déjà arrêtées ; le routeur sera mis à jour dès que possible.";
   if (router.pendingAction === "RESUME")
-    return "Réactivation en cours. Rien à faire : cette page se met à jour toute seule.";
-  if (router.pendingAction === "REVOKE")
-    return "Retrait en cours. Rien à faire : cette page se met à jour toute seule.";
+    return "Le routeur sera remis en service dès que possible.";
   const stage = setupStage(router);
   if (!stage) {
+    if (
+      router.lifecycleStatus === "ACTIVE" &&
+      router.provisioningStatus === "REGISTERED" &&
+      router.connectivityStatus === "UNKNOWN"
+    )
+      return "Ronetz n'a pas de nouvelles récentes de ce routeur. Cela peut venir de Ronetz : inutile d'intervenir sur le routeur pour l'instant.";
     if (
       router.lifecycleStatus === "ACTIVE" &&
       router.connectivityStatus === "OFFLINE"
@@ -312,6 +371,6 @@ export function routerInstruction(router: Router): string | null {
         ? "Appuyez sur « Réessayer » pour préparer à nouveau votre script."
         : "Appuyez sur « Préparer mon script » pour continuer.";
   if (stage.step === 2)
-    return "Installez le script sur votre routeur en suivant les étapes ci-dessous.";
+    return "Collez la ligne ci-dessous dans votre routeur en suivant les consignes.";
   return "Vérifiez que le routeur est branché à Internet : il passera « En ligne » dès son premier signal.";
 }

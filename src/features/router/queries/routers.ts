@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api-error";
 import { parseSite } from "@/features/site/queries/sites";
 import {
   artifactFileName,
+  installLinkSchema,
   isTrackingState,
   opaqueReference,
   routerCapabilities,
@@ -21,6 +22,7 @@ import {
   routerNameSchema,
   routerPageSchema,
   routerSchema,
+  type InstallLink,
   type Router,
   type RouterAction,
   type RouterCreateValues,
@@ -258,6 +260,44 @@ export function useRouterScriptDownload(router: Router) {
     download,
     reset: () => setState({ pending: false, error: null }),
   };
+}
+
+/**
+ * Ligne d'installation à coller dans le routeur (POST /routers/{id}/install-links).
+ * Usage unique, 15 minutes ; un nouvel appel invalide l'ancienne ligne. Elle n'est gardée
+ * qu'en mémoire du composant, jamais dans le cache.
+ */
+export function useRouterInstallLink(router: Router) {
+  const { request } = useAuth();
+  const { membership } = useOrganization();
+  const [state, setState] = useState<{
+    link: InstallLink | null;
+    pending: boolean;
+    error: unknown;
+  }>({ link: null, pending: false, error: null });
+  const running = useRef(false);
+  async function generate() {
+    if (running.current) return;
+    running.current = true;
+    setState((s) => ({ ...s, pending: true, error: null }));
+    try {
+      if (!routerCapabilities(membership, router).installLink)
+        throw new ApiError("http", 403);
+      const result = installLinkSchema.safeParse(
+        await request(`${path(router.id)}/install-links`, {
+          method: "POST",
+          headers: { "Idempotency-Key": crypto.randomUUID() },
+        }),
+      );
+      if (!result.success) throw new ApiError("invalid-response");
+      setState({ link: result.data, pending: false, error: null });
+    } catch (error) {
+      setState({ link: null, pending: false, error });
+    } finally {
+      running.current = false;
+    }
+  }
+  return { ...state, generate };
 }
 
 function saveFile(blob: Blob, name: string) {

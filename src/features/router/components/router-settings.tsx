@@ -32,7 +32,7 @@ import { useRouter, useRouterChange, useRouterSite } from "../queries/routers";
 import { BackLink } from "./router-detail";
 import { useRouterCommands } from "./router-commands";
 
-const ACTIONS: Record<
+export const ROUTER_ACTIONS: Record<
   Exclude<RouterAction, "provision">,
   { title: string; text: string; button: string; confirm: string; done: string }
 > = {
@@ -171,7 +171,7 @@ export function RouterSettingsScreen({ routerId }: { routerId: string }) {
 
   async function confirm() {
     if (!selection) return;
-    const done = ACTIONS[selection].done;
+    const done = ROUTER_ACTIONS[selection].done;
     if (await commands.send(selection)) {
       toast.success(done);
       setSelection(null);
@@ -230,9 +230,11 @@ export function RouterSettingsScreen({ routerId }: { routerId: string }) {
                 className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{ACTIONS[a].title}</p>
+                  <p className="text-sm font-medium">
+                    {ROUTER_ACTIONS[a].title}
+                  </p>
                   <p className="text-sm text-muted-foreground">
-                    {ACTIONS[a].text}
+                    {ROUTER_ACTIONS[a].text}
                   </p>
                 </div>
                 <Button
@@ -244,7 +246,7 @@ export function RouterSettingsScreen({ routerId }: { routerId: string }) {
                     setSelection(a);
                   }}
                 >
-                  {ACTIONS[a].button}
+                  {ROUTER_ACTIONS[a].button}
                 </Button>
               </li>
             ))}
@@ -280,46 +282,71 @@ export function RouterSettingsScreen({ routerId }: { routerId: string }) {
         </Alert>
       ) : null}
 
-      <AlertDialog
-        open={!!selection}
-        onOpenChange={(open) => {
-          if (!open && !commands.pending) setSelection(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {selection ? ACTIONS[selection].title : ""} ?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="break-words">
-              {router.name}. {selection ? ACTIONS[selection].confirm : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {commands.isError ? (
-            <InlineError
-              error={commands.error}
-              title="La demande n'a pas abouti"
-            />
-          ) : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={commands.pending}>
-              Annuler
-            </AlertDialogCancel>
-            <Button
-              variant={selection === "revoke" ? "destructive" : "default"}
-              className="h-11 md:h-9"
-              disabled={commands.pending}
-              onClick={() => void confirm()}
-            >
-              {commands.pending
-                ? "Envoi…"
-                : selection
-                  ? ACTIONS[selection].button
-                  : "Confirmer"}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RouterActionDialog
+        router={router}
+        selection={selection}
+        commands={commands}
+        onClose={() => setSelection(null)}
+        onConfirm={() => void confirm()}
+      />
     </div>
+  );
+}
+
+/** Confirmation commune des actions d'un routeur (réglages, encadré de retrait). */
+export function RouterActionDialog({
+  router,
+  selection,
+  commands,
+  onClose,
+  onConfirm,
+}: {
+  router: Router;
+  selection: Exclude<RouterAction, "provision"> | null;
+  commands: ReturnType<typeof useRouterCommands>;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <AlertDialog
+      open={!!selection}
+      onOpenChange={(open) => {
+        if (!open && !commands.pending) onClose();
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {selection ? ROUTER_ACTIONS[selection].title : ""} ?
+          </AlertDialogTitle>
+          <AlertDialogDescription className="break-words">
+            {router.name}. {selection ? ROUTER_ACTIONS[selection].confirm : ""}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {commands.isError ? (
+          <InlineError
+            error={commands.error}
+            title="La demande n'a pas abouti"
+          />
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={commands.pending}>
+            Annuler
+          </AlertDialogCancel>
+          <Button
+            variant={selection === "revoke" ? "destructive" : "default"}
+            className="h-11 md:h-9"
+            disabled={commands.pending}
+            onClick={onConfirm}
+          >
+            {commands.pending
+              ? "Envoi…"
+              : selection
+                ? ROUTER_ACTIONS[selection].button
+                : "Confirmer"}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
