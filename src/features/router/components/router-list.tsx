@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Router01Icon } from "@hugeicons/core-free-icons";
 import {
   RowCardList,
   RowCardPagination,
@@ -101,8 +99,9 @@ export function RoutersView({ siteId }: { siteId?: string }) {
     all.length === 0 ? (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Router01Icon} aria-hidden />
+          <EmptyMedia>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/borne.svg" alt="" width={96} height={96} />
           </EmptyMedia>
           <EmptyTitle>Aucun routeur pour l&apos;instant</EmptyTitle>
           <EmptyDescription>

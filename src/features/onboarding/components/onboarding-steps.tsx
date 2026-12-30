@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { routes } from "@/lib/routes";
 
-const labels = ["Compte", "Organisation", "Prêt"];
+const labels = ["Compte", "Organisation", "Démarrage"];
 
 /**
  * Progression en haut à droite : une barre fine et « Étape 2 sur 3 ». `current` est l'index (0 à 2)

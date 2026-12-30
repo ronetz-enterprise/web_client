@@ -1,17 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Location01Icon } from "@hugeicons/core-free-icons";
 import {
   RowCardList,
   RowCardToolbar,
   type FilterChip,
   StatusPill,
 } from "@/components/patterns/row-card-list";
-import { SplitView, useSelectedParam } from "@/components/patterns/split-view";
-import { StateDot } from "@/components/patterns/row-card";
+import { useSelectedParam } from "@/components/patterns/split-view";
+import { DetailCompactContext } from "@/components/patterns/detail-page";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   Empty,
   EmptyContent,
@@ -23,7 +21,6 @@ import {
 import { useOrganization } from "@/features/organizations/hooks/organization-context";
 import { useRouterList } from "@/features/router/queries/routers";
 import { routerState } from "@/features/router/model/router";
-import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import {
   siteCapabilities,
@@ -33,7 +30,8 @@ import {
   type Site,
 } from "../model/site";
 import { useSites } from "../queries/sites";
-import { Facts, InlineError, LinkButton } from "./feedback";
+import { InlineError, LinkButton } from "./feedback";
+import { SiteShell, SiteOverview } from "./site-detail";
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -57,8 +55,6 @@ export function SitesView() {
   const sites = useSites();
   const routers = useRouterList(0);
   const [selectedId, setSelectedId] = useSelectedParam("site");
-  // Stripe : une ligne ouvre la page de l’élément (pas de panneau latéral).
-  const nav = useRouter();
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState("all");
 
@@ -96,7 +92,6 @@ export function SitesView() {
         ? all.length
         : all.filter((s) => s.status === c.value).length,
   }));
-  const selected = all.find((s) => s.id === selectedId) ?? null;
   const countOf = (s: Site) =>
     routers.data ? (bySite.get(s.id)?.total ?? 0) : undefined;
 
@@ -104,8 +99,14 @@ export function SitesView() {
     all.length === 0 ? (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Location01Icon} aria-hidden />
+          <EmptyMedia>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/illustrations/boutique.svg"
+              alt=""
+              width={96}
+              height={96}
+            />
           </EmptyMedia>
           <EmptyTitle>Aucun site pour l&apos;instant</EmptyTitle>
           <EmptyDescription>
@@ -122,123 +123,93 @@ export function SitesView() {
     ) : undefined;
 
   return (
-    <SplitView
-      open={selected !== null}
-      onClose={() => setSelectedId(null)}
-      detailLabel="Détail du site"
-      list={
-        <div className="flex flex-col gap-4">
-          {all.length > 0 ? (
-            <RowCardToolbar
-              search={search}
-              onSearchChange={setSearch}
-              searchLabel="Rechercher un site"
-              chips={chips}
-              chip={chip}
-              onChipChange={setChip}
-            />
-          ) : null}
-          <RowCardList
-            label="Mes sites"
-            loading={sites.isPending}
-            groups={[
-              {
-                key: "all",
-                label: `${filtered.length} site${filtered.length > 1 ? "s" : ""}`,
-                items: filtered,
-              },
-            ]}
-            getKey={(s) => s.id}
-            selectedKey={selectedId}
-            onSelect={(s) => nav.push(routes.site(s.id))}
-            empty={empty}
-            columns={[
-              {
-                key: "name",
-                header: "Site",
-                cell: (s) => <span className="font-medium">{s.name}</span>,
-              },
-              {
-                key: "status",
-                header: "État",
-                cell: (s) => (
-                  <StatusPill
-                    label={siteStatusLabels[s.status]}
-                    tone={siteTone(s.status)}
-                  />
-                ),
-              },
-              {
-                key: "city",
-                header: "Ville",
-                cell: (s) => (
-                  <span className="text-muted-foreground">
-                    {siteLocation(s) || "—"}
-                  </span>
-                ),
-              },
-              {
-                key: "routers",
-                header: "Routeurs",
-                align: "end",
-                cell: (s) => routerSummary(countOf(s)) || "—",
-              },
-            ]}
-            toRow={(s) => ({
-              title: s.name,
-              meta: [siteLocation(s), routerSummary(countOf(s))]
-                .filter(Boolean)
-                .join(" · "),
-              status: siteStatusLabels[s.status],
-              tone: siteTone(s.status),
-            })}
+    <>
+      <div className="flex flex-col gap-4">
+        {all.length > 0 ? (
+          <RowCardToolbar
+            search={search}
+            onSearchChange={setSearch}
+            searchLabel="Rechercher un site"
+            chips={chips}
+            chip={chip}
+            onChipChange={setChip}
           />
-        </div>
-      }
-      detail={
-        selected ? (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <h2 className="text-lg font-semibold break-words">
-                {selected.name}
-              </h2>
-              <div>
-                <StateDot
-                  label={siteStatusLabels[selected.status]}
-                  tone={siteTone(selected.status)}
+        ) : null}
+        <RowCardList
+          label="Mes sites"
+          loading={sites.isPending}
+          groups={[
+            {
+              key: "all",
+              label: `${filtered.length} site${filtered.length > 1 ? "s" : ""}`,
+              items: filtered,
+            },
+          ]}
+          getKey={(s) => s.id}
+          selectedKey={selectedId}
+          onSelect={(s) => setSelectedId(s.id)}
+          empty={empty}
+          columns={[
+            {
+              key: "name",
+              header: "Site",
+              cell: (s) => <span className="font-medium">{s.name}</span>,
+            },
+            {
+              key: "status",
+              header: "État",
+              cell: (s) => (
+                <StatusPill
+                  label={siteStatusLabels[s.status]}
+                  tone={siteTone(s.status)}
                 />
-              </div>
-            </div>
-            <Facts
-              items={[
-                { label: "Ville", value: siteLocation(selected) },
-                {
-                  label: "Routeurs",
-                  value: bySite.get(selected.id)
-                    ? `${bySite.get(selected.id)!.online} en ligne sur ${bySite.get(selected.id)!.total}`
-                    : routers.data
-                      ? "Aucun routeur"
-                      : "…",
-                },
-                { label: "Créé le", value: formatDate(selected.createdAt) },
-              ]}
-            />
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <LinkButton href={routes.site(selected.id)}>
-                Ouvrir le site
-              </LinkButton>
-              {selected.status === "ACTIVE" && canCreate ? (
-                <LinkButton
-                  href={`${routes.routerNew()}?site=${selected.id}`}
-                  variant="outline"
-                >
-                  Ajouter un routeur
-                </LinkButton>
-              ) : null}
-            </div>
-          </div>
-        ) : null
-      }
-    />
+              ),
+            },
+            {
+              key: "city",
+              header: "Ville",
+              cell: (s) => (
+                <span className="text-muted-foreground">
+                  {siteLocation(s) || "—"}
+                </span>
+              ),
+            },
+            {
+              key: "routers",
+              header: "Routeurs",
+              align: "end",
+              cell: (s) => routerSummary(countOf(s)) || "—",
+            },
+          ]}
+          toRow={(s) => ({
+            title: s.name,
+            meta: [siteLocation(s), routerSummary(countOf(s))]
+              .filter(Boolean)
+              .join(" · "),
+            status: siteStatusLabels[s.status],
+            tone: siteTone(s.status),
+          })}
+        />
+      </div>
+      {/* Détail d'un site : même panneau latéral que le détail d'un accès. */}
+      <Sheet
+        open={selectedId !== null}
+        onOpenChange={(o) => !o && setSelectedId(null)}
+      >
+        <SheetContent
+          side="right"
+          className="overflow-y-auto data-[side=right]:w-full data-[side=right]:gap-0 data-[side=right]:sm:max-w-xl"
+        >
+          <SheetTitle className="sr-only">Détail du site</SheetTitle>
+          {selectedId ? (
+            <DetailCompactContext.Provider value>
+              <SiteShell key={selectedId} siteId={selectedId}>
+                {(site) => <SiteOverview site={site} />}
+              </SiteShell>
+            </DetailCompactContext.Provider>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Alert02Icon,
+  Mail01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,6 +20,7 @@ import { routes } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AuthMark } from "./auth-card";
 import { loginSchema, registerSchema } from "../schemas/authentication";
 import {
   accountRecoveryApi,
@@ -40,6 +46,25 @@ function recoveryError(error: unknown) {
   )
     return "Trop de demandes pour cette adresse. Patientez quelques minutes avant de réessayer.";
   return toUserMessage(error);
+}
+
+/** Un lien qui a l'allure du bouton principal. */
+function PrimaryLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <Button
+      className="h-11 w-full"
+      nativeButton={false}
+      render={<Link href={href} />}
+    >
+      {children}
+    </Button>
+  );
 }
 
 const linkClass = "font-medium text-signal hover:underline";
@@ -91,7 +116,8 @@ export function ForgotPasswordForm({
   if (sentTo)
     return (
       <div className="space-y-4" role="status">
-        <p className="text-sm">
+        <AuthMark icon={Mail01Icon} />
+        <p className="text-[15px] leading-6">
           Si cette adresse a un compte, nous venons de vous envoyer un lien.
         </p>
         <p className="text-sm text-muted-foreground">
@@ -154,19 +180,19 @@ export function ForgotPasswordForm({
 function ExpiredLink({ action }: { action: "reset" | "verify" }) {
   return (
     <div className="space-y-4" role="alert">
-      <p className="text-sm font-semibold">Ce lien a expiré.</p>
+      <AuthMark icon={Alert02Icon} tone="warn" />
+      <p className="text-lg font-semibold">Ce lien a expiré.</p>
       <p className="text-sm text-muted-foreground">
         Il a peut-être déjà servi. Demandez-en un nouveau : il arrive en
         quelques minutes.
       </p>
-      <Link
+      <PrimaryLink
         href={action === "reset" ? routes.forgotPassword() : routes.login()}
-        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
       >
         {action === "reset"
           ? "M’envoyer un nouveau lien"
           : "Me connecter pour recevoir un nouveau lien"}
-      </Link>
+      </PrimaryLink>
     </div>
   );
 }
@@ -185,16 +211,12 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   if (outcome === "ok")
     return (
       <div className="space-y-4" role="status">
-        <p className="text-sm">
+        <AuthMark icon={Tick02Icon} />
+        <p className="text-[15px] leading-6">
           Votre mot de passe est changé. Pour votre sécurité, vous êtes
           déconnecté de tous vos appareils.
         </p>
-        <Link
-          href={routes.login()}
-          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-        >
-          Se connecter
-        </Link>
+        <PrimaryLink href={routes.login()}>Se connecter</PrimaryLink>
       </div>
     );
 
@@ -221,9 +243,11 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
         error={form.formState.errors.password?.message}
         {...form.register("password")}
       />
-      <p className="-mt-2 text-sm text-muted-foreground">
-        8 caractères minimum.
-      </p>
+      {!form.formState.errors.password && (
+        <p className="-mt-2 text-sm text-muted-foreground">
+          8 caractères minimum.
+        </p>
+      )}
       <Field
         id="field-confirm"
         label="Saisissez-le à nouveau"
@@ -293,7 +317,7 @@ export function EmailConfirmation({ token }: { token: string | null }) {
   if (state === "error")
     return (
       <div className="space-y-4" role="alert">
-        <p className="text-sm">{message}</p>
+        <p className="text-[15px] leading-6">{message}</p>
         <Button variant="outline" className="h-11 w-full" onClick={run}>
           Réessayer
         </Button>
@@ -301,13 +325,11 @@ export function EmailConfirmation({ token }: { token: string | null }) {
     );
   return (
     <div className="space-y-4" role="status">
-      <p className="text-sm">Votre adresse e-mail est confirmée. Merci.</p>
-      <Link
-        href={routes.dashboard()}
-        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-      >
-        Continuer
-      </Link>
+      <AuthMark icon={Tick02Icon} />
+      <p className="text-[15px] leading-6">
+        Votre adresse e-mail est confirmée. Merci.
+      </p>
+      <PrimaryLink href={routes.dashboard()}>Continuer</PrimaryLink>
       <p className="text-center text-sm text-muted-foreground">
         Pas connecté sur cet appareil ?{" "}
         <Link href={routes.login()} className={linkClass}>
@@ -342,16 +364,15 @@ export function EmailPending() {
         <p className="text-sm text-muted-foreground">
           Connectez-vous pour recevoir un nouveau lien de confirmation.
         </p>
-        <Link
+        <PrimaryLink
           href={
             routes.login() +
             "?returnTo=" +
             encodeURIComponent(routes.verifyEmail())
           }
-          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
         >
           Se connecter
-        </Link>
+        </PrimaryLink>
       </div>
     );
   if (!principal.data)
@@ -377,7 +398,8 @@ export function EmailPending() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm">
+      <AuthMark icon={Mail01Icon} />
+      <p className="text-[15px] leading-6">
         Nous avons envoyé un lien à{" "}
         <strong className="font-semibold">{address}</strong>. Ouvrez cet e-mail
         et cliquez sur « Confirmer mon adresse » pour accéder à votre console.

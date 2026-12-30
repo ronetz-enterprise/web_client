@@ -69,7 +69,7 @@ export function CreationResult() {
       </h1>
       <p role="alert">
         {terminal
-          ? "La création nécessite une vérification auprès de votre administrateur. Ne créez pas de nouvelle demande pour la même organisation."
+          ? "Nous devons vérifier cette création de notre côté. Ne refaites pas la demande : écrivez-nous depuis la page d'aide et nous vous répondrons."
           : "La demande a peut-être abouti. Vérifiez son résultat sans créer de doublon."}
       </p>
       {!terminal && (
