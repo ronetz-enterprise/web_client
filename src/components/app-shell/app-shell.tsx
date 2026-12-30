@@ -9,8 +9,10 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -33,9 +35,10 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { SessionMenu } from "@/features/authentication";
 import { useOptionalOrganization } from "@/features/organizations/hooks/organization-context";
 
-import { mainNav, settings, type NavItem } from "./nav-items";
+import { mainNav, type NavItem } from "./nav-items";
 import { sampleSetupSteps } from "./setup-steps";
 import { useConsoleSetupSteps } from "./use-console-setup";
 import { PlatformTour } from "./platform-tour";
@@ -148,15 +151,20 @@ function ShellFrame({
   // Dans la console, le nom vient de l'organisation active ; les gabarits passent leurs exemples.
   const organization =
     organizationProp ?? context?.organizationName ?? "Mon organisation";
-  // Le guide ne s'ouvre que sur demande : ouvert d'office, il cachait le contenu de l'accueil.
   const [guideRequested, setGuideRequested] = useState(false);
   const total = steps?.length ?? 0;
   const done = steps?.filter((s) => s.done).length ?? 0;
   // Pendant le chargement, ou une fois tout fait, le guide n'a rien à dire : il disparaît.
   const guideAvailable = steps !== null && done < total;
-  const guideOpen = guideAvailable && guideRequested;
-  // Visite guidée : d'elle-même au premier lancement dans la console, puis depuis le menu.
   const organizationId = context?.organizationId ?? null;
+  // Tant que tout n'est pas fait, le guide s'ouvre de lui-même à chaque lancement de l'app.
+  // Fermé, il reste fermé jusqu'au prochain lancement (mémoire de l'onglet, pas du compte).
+  const guideClosed = useGuideClosed(organizationId);
+  const closeGuide = useCallback(() => {
+    setGuideRequested(false);
+    if (organizationId) markGuideClosed(organizationId);
+  }, [organizationId]);
+  // Visite guidée : d'elle-même au premier lancement dans la console, puis depuis le menu.
   const tourSeen = useSeen(organizationId, "tour");
   const [tourRequested, setTourRequested] = useState(false);
   const [tourDismissed, setTourDismissed] = useState(false);
@@ -165,15 +173,18 @@ function ShellFrame({
     setTourRequested(next);
     if (!next) setTourDismissed(true);
   };
+  // La visite passe d'abord ; le guide ne s'ouvre pas par-dessus.
+  const guideOpen =
+    guideAvailable && !tourOpen && (guideRequested || !guideClosed);
 
   useEffect(() => {
     if (!guideOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setGuideRequested(false);
+      if (e.key === "Escape") closeGuide();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [guideOpen]);
+  }, [guideOpen, closeGuide]);
 
   return (
     // Largeur Stripe : juste ce qu’il faut pour « Guide de démarrage » et les libellés courts.
@@ -233,7 +244,9 @@ function ShellFrame({
                 />
               </SidebarMenuItem>
             ) : null}
-            <NavLink item={settings} pathname={pathname} />
+            <SidebarMenuItem>
+              <SessionMenu />
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
@@ -253,7 +266,9 @@ function ShellFrame({
                 <Button
                   variant="outline"
                   data-tour="guide"
-                  onClick={() => setGuideRequested(!guideOpen)}
+                  onClick={() =>
+                    guideOpen ? closeGuide() : setGuideRequested(true)
+                  }
                   aria-expanded={guideOpen}
                   aria-controls="guide-demarrage"
                   aria-label={`Guide de démarrage, ${done} étapes faites sur ${total}`}
@@ -291,7 +306,7 @@ function ShellFrame({
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Fermer le guide"
-                onClick={() => setGuideRequested(false)}
+                onClick={closeGuide}
               >
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.8} />
               </Button>
@@ -318,4 +333,42 @@ function ShellFrame({
       ) : null}
     </SidebarProvider>
   );
+}
+
+function guideClosedKey(organizationId: string) {
+  return `ronetz:guide-ferme:${organizationId}`;
+}
+
+const guideEvent = "ronetz:guide-ferme";
+
+function subscribeGuide(onChange: () => void) {
+  window.addEventListener(guideEvent, onChange);
+  return () => window.removeEventListener(guideEvent, onChange);
+}
+
+/** Le gérant a-t-il fermé le guide depuis le lancement de l'app (mémoire de l'onglet) ? */
+function useGuideClosed(organizationId: string | null) {
+  return useSyncExternalStore(
+    subscribeGuide,
+    () => {
+      if (!organizationId) return true;
+      try {
+        return !!sessionStorage.getItem(guideClosedKey(organizationId));
+      } catch {
+        // Sans stockage, on ne pourrait plus le fermer : il reste sur demande.
+        return true;
+      }
+    },
+    // Côté serveur, fermé : le guide n'apparaît qu'une fois la page chargée.
+    () => true,
+  );
+}
+
+function markGuideClosed(organizationId: string) {
+  try {
+    sessionStorage.setItem(guideClosedKey(organizationId), "1");
+  } catch {
+    // Sans stockage, le guide reviendra simplement au prochain chargement.
+  }
+  window.dispatchEvent(new Event(guideEvent));
 }

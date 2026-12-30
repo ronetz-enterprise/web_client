@@ -1,5 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+
+import { DetailCompactContext } from "@/components/patterns/detail-page";
 
 import { cn } from "@/lib/utils";
 
@@ -30,18 +32,32 @@ export function RecordPage({
   detailsAction?: ReactNode;
   children: ReactNode;
 }) {
+  // Dans un panneau latéral : pas de lien retour, titre plus petit, une seule colonne.
+  const compact = useContext(DetailCompactContext);
   return (
-    <div className="flex w-full flex-col gap-8">
+    <div
+      className={cn(
+        "flex w-full flex-col gap-8",
+        compact && "gap-6 px-6 pt-12 pb-6",
+      )}
+    >
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <Link
-            href={back.href}
-            className="w-fit text-sm font-medium text-signal hover:underline"
-          >
-            {back.label}
-          </Link>
+          {compact ? null : (
+            <Link
+              href={back.href}
+              className="w-fit text-sm font-medium text-signal hover:underline"
+            >
+              {back.label}
+            </Link>
+          )}
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h1 className="min-w-0 text-[28px] leading-9 font-bold break-words">
+            <h1
+              className={cn(
+                "min-w-0 text-[28px] leading-9 font-bold break-words",
+                compact && "text-xl leading-7",
+              )}
+            >
               {title}
             </h1>
             {status}
@@ -57,7 +73,12 @@ export function RecordPage({
         ) : null}
       </header>
       {notice}
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12">
+      <div
+        className={cn(
+          "grid items-start gap-10",
+          !compact && "lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12",
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-10">{children}</div>
         <aside aria-labelledby="record-details" className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
@@ -86,14 +107,20 @@ export function RecordSection({
   action,
   children,
   className,
+  id,
 }: {
   title: string;
+  /** Ancre, pour y mener directement depuis un lien (ex. le guide de démarrage). */
+  id?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-4", className)}>
+    <section
+      id={id}
+      className={cn("flex scroll-mt-6 flex-col gap-4", className)}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
         <h2 className="text-xl font-bold">{title}</h2>
         {action}

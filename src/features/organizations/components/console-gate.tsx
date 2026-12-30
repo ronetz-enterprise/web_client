@@ -67,8 +67,16 @@ export function ConsoleGate({ children }: { children: ReactNode }) {
     accessible.length === 1
       ? accessible[0]
       : accessible.find((m) => m.organizationId === stored);
-  const needsOnboarding = items !== undefined && items.length === 0;
-  const needsChoice = accessible.length > 1 && !chosen;
+  // Mon compte reste joignable sans organisation (l'avis d'accès y renvoie).
+  const accountPage = pathname === routes.account();
+  // Ne jamais décider sur une liste en cache en cours de rafraîchissement : juste après la
+  // création de l'organisation, le cache contient encore la liste vide de la première visite,
+  // ce qui renvoyait à l'onboarding en boucle (il fallait se reconnecter pour vider le cache).
+  const fresh = !memberships.isFetching;
+  const needsOnboarding =
+    fresh && !accountPage && items !== undefined && items.length === 0;
+  const needsChoice =
+    fresh && !accountPage && accessible.length > 1 && !chosen;
 
   useEffect(() => {
     if (needsOnboarding) router.replace(routes.onboardingOrg());
@@ -78,6 +86,8 @@ export function ConsoleGate({ children }: { children: ReactNode }) {
   if (auth.status === "unavailable") return <SessionRecovery />;
   if (auth.status === "initializing" || signedOut || unverified || platformAdmin)
     return <Loading />;
+  if (accountPage && !chosen && (memberships.isError || items))
+    return <>{children}</>;
   if (memberships.isError)
     return (
       <div className="p-6">
@@ -87,7 +97,8 @@ export function ConsoleGate({ children }: { children: ReactNode }) {
         />
       </div>
     );
-  if (!items || needsOnboarding || needsChoice) return <Loading />;
+  if (!items || needsOnboarding || needsChoice || (!fresh && !chosen))
+    return <Loading />;
   if (!chosen)
     return (
       <div className="p-6">

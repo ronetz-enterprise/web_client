@@ -37,7 +37,10 @@ export function buildSetupSteps(state: SetupState): ChecklistStep[] {
     {
       label: "Premier achat sur le portail",
       done: state.hasAccess,
-      hint: "Vos clients achètent un accès depuis la page de connexion de votre Wi-Fi.",
+      hint: "Partagez le lien de votre page de vente, puis faites un achat de test pour vérifier que tout fonctionne.",
+      href: state.firstSiteId
+        ? `${routes.site(state.firstSiteId)}#page-de-vente`
+        : routes.sites(),
     },
   ];
 }

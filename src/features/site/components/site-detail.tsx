@@ -368,7 +368,7 @@ export function SiteOverview({ site }: { site: Site }) {
       </RecordSection>
 
       {site.status === "ACTIVE" ? (
-        <RecordSection title="Page de vente">
+        <RecordSection id="page-de-vente" title="Page de vente">
           <p className="text-sm text-muted-foreground">
             Partagez ce lien : vos clients y achètent leur accès par Mobile
             Money.
