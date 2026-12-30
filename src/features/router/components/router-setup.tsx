@@ -452,6 +452,7 @@ function InstallLineStep({
           {refresh}
         </div>
       ) : null}
+      <DeviceModeHelp />
       <div className="space-y-4">
         <button
           type="button"
@@ -472,6 +473,58 @@ function InstallLineStep({
         ) : null}
       </div>
     </>
+  );
+}
+
+/** Autorise en une fois les trois fonctions que l'installation utilise. */
+export const DEVICE_MODE_COMMAND =
+  "/system/device-mode/update fetch=yes hotspot=yes scheduler=yes";
+
+/**
+ * Routeur qui interdit les téléchargements (incident IT-001) : la ligne échoue avant que le script
+ * puisse s'expliquer, et RouterOS n'affiche qu'un message en anglais. L'aide est donc ici.
+ */
+export function DeviceModeHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        className="min-h-11 text-left text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground md:min-h-0"
+        onClick={() => setOpen((v) => !v)}
+      >
+        Le routeur affiche « not allowed by device-mode » ?
+      </button>
+      {open ? (
+        <div className="space-y-4 rounded-md border bg-background p-4">
+          <p className="text-muted-foreground">
+            Votre routeur bloque les téléchargements par sécurité. Rien n&apos;a
+            été modifié. Il faut l&apos;autoriser une seule fois, en étant à
+            côté du routeur.
+          </p>
+          <ol className="space-y-4">
+            <Step index={1}>
+              <p>Collez cette ligne dans « New Terminal », puis Entrée.</p>
+              <CopyLine value={DEVICE_MODE_COMMAND} />
+            </Step>
+            <Step index={2}>
+              <p>
+                Dans les 5 minutes, débranchez l&apos;alimentation du routeur,
+                puis rebranchez-la. Le Wi-Fi est coupé pendant le redémarrage.
+              </p>
+            </Step>
+            <Step index={3}>
+              <p>
+                Une fois le routeur rallumé, collez à nouveau la ligne
+                d&apos;installation. Si elle n&apos;est plus valable, générez-en
+                une nouvelle.
+              </p>
+            </Step>
+          </ol>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

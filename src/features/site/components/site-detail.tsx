@@ -394,17 +394,17 @@ function RecordEmpty({ children }: { children: ReactNode }) {
 }
 
 /**
- * Fichiers à poser sur le routeur : la page de connexion (logo, identifiant, bouton « Acheter un
+ * Secours : la commande d'installation pose déjà ces fichiers sur le routeur : la page de connexion (logo, identifiant, bouton « Acheter un
  * accès » vers la page de vente du site) et le script qui ouvre le site Ronetz avant connexion.
  */
 function HotspotKit({ site }: { site: Site }) {
   return (
     <div className="flex flex-col gap-4 text-sm">
       <p className="text-muted-foreground">
-        Remplacez la page de connexion de votre routeur par celle de Ronetz :
-        vos clients y saisissent leur identifiant, ou achètent un accès en un
-        clic. Le script laisse vos clients ouvrir la page d’achat avant d’être
-        connectés.
+        La commande d’installation du routeur pose déjà la page de connexion
+        Ronetz et ouvre la page d’achat à vos clients avant leur connexion. Ces
+        fichiers servent seulement si l’installation vous a signalé un problème
+        avec la page (code R-14), ou si vous avez changé le nom du site.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
