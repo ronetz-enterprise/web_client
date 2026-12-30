@@ -48,6 +48,6 @@ Créer un **nouveau** projet Vercel : l'ancien front n'est pas touché.
 
 Le backend refuse (HTTP 403, « Invalid CORS request ») toute requête dont l'en-tête `Origin` n'est pas dans `RONETZ_WEB_ALLOWED_ORIGINS` (propriété `ronetz.web.allowed-origins`). Le relais `/api` de Next.js transmet l'`Origin` du navigateur tel quel : le domaine du front doit donc figurer dans cette liste côté backend, sans quoi inscription, connexion et rafraîchissement échouent.
 
-- Production : ajouter le domaine du front (ex. `https://app.ronetz.com`).
+- Production : ajouter le domaine du front (ex. `https://platform.ronetz.com`).
 - Aperçus Vercel : chaque déploiement d'aperçu a une adresse différente. Prévoir soit un alias d'aperçu stable à autoriser, soit une liste de motifs côté backend ; décision à prendre avec `backend-argent` avant d'ouvrir les aperçus au public.
 - Local : `http://localhost:4176` ou le port utilisé par `next dev`.
