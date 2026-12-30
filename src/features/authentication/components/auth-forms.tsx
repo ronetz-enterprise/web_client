@@ -66,7 +66,7 @@ function PasswordField({
         {label}
       </label>
       {/* L'œil est dans le champ, comme partout ailleurs : pas de bouton à côté. */}
-      <InputGroup className="h-11 bg-card sm:h-9">
+      <InputGroup className="bg-card">
         <InputGroupInput
           id={`field-${name}`}
           type={visible ? "text" : "password"}
@@ -275,18 +275,20 @@ export function RegisterForm({
         }
       })}
     >
-      <FormField
-        form={form}
-        name="firstName"
-        label="Prénom"
-        autoComplete="given-name"
-      />
-      <FormField
-        form={form}
-        name="lastName"
-        label="Nom"
-        autoComplete="family-name"
-      />
+      <div className="grid gap-4 min-[400px]:grid-cols-2 min-[400px]:gap-3">
+        <FormField
+          form={form}
+          name="firstName"
+          label="Prénom"
+          autoComplete="given-name"
+        />
+        <FormField
+          form={form}
+          name="lastName"
+          label="Nom"
+          autoComplete="family-name"
+        />
+      </div>
       <FormField
         form={form}
         name="email"

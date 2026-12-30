@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Location01Icon } from "@hugeicons/core-free-icons";
 import {
   RowCardList,
   RowCardToolbar,
@@ -101,8 +99,14 @@ export function SitesView() {
     all.length === 0 ? (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Location01Icon} aria-hidden />
+          <EmptyMedia>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/illustrations/boutique.svg"
+              alt=""
+              width={96}
+              height={96}
+            />
           </EmptyMedia>
           <EmptyTitle>Aucun site pour l&apos;instant</EmptyTitle>
           <EmptyDescription>

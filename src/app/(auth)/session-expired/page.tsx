@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { safeAuthDestination, useAuth } from "@/features/authentication";
+import { AuthCard } from "@/features/authentication/components/auth-card";
 import { routes } from "@/lib/routes";
 
 function SessionExpiredPageInner() {
@@ -19,17 +20,13 @@ function SessionExpiredPageInner() {
   }, [auth.status, destination, router]);
 
   return (
-    <>
-      <div>
-        <h1 className="font-heading text-xl font-semibold tracking-tight">
-          Session terminée
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          La session n'est plus disponible. Reconnectez-vous pour continuer.
-        </p>
-      </div>
+    <AuthCard title="Votre session est terminée">
+      <p className="-mt-3 text-[15px] leading-6 text-muted-foreground">
+        Reconnectez-vous pour continuer.
+      </p>
       <Button
         className="h-11 w-full"
+        nativeButton={false}
         render={
           <Link
             href={
@@ -40,7 +37,7 @@ function SessionExpiredPageInner() {
       >
         Se reconnecter
       </Button>
-    </>
+    </AuthCard>
   );
 }
 

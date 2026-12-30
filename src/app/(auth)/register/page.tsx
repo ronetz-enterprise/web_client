@@ -23,21 +23,21 @@ function RegisterPageInner() {
           Vous avez déjà un compte ?{" "}
           <Link
             href={loginHref}
-            className="font-medium text-signal hover:underline"
+            className="font-medium whitespace-nowrap text-signal hover:underline"
           >
             Se connecter
           </Link>
           {" · "}
           <Link
             href={routes.pricing()}
-            className="font-medium text-signal hover:underline"
+            className="font-medium whitespace-nowrap text-signal hover:underline"
           >
             Voir les tarifs
           </Link>
         </>
       }
     >
-      <PriceLine className="-mt-2 text-sm text-muted-foreground" />
+      <PriceLine className="-mt-3 text-[15px] leading-6 text-muted-foreground" />
       <RegisterForm
         onSuccess={(signedIn) =>
           router.replace(
