@@ -53,7 +53,7 @@ export function OfferTicketPreview({
         <div className="flex flex-col gap-3 p-4">
           <p
             className={cn(
-              "text-xs font-semibold tracking-wide text-primary uppercase break-words",
+              "text-xs font-semibold tracking-wide text-signal uppercase break-words",
               !data.name && "text-muted-foreground",
             )}
           >

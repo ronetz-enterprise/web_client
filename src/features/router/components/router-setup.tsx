@@ -79,7 +79,7 @@ export function SetupSteps({
                 {done ? (
                   <span
                     aria-hidden
-                    className="grid size-4 shrink-0 place-items-center rounded-full bg-signal text-white"
+                    className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
                   >
                     <HugeiconsIcon
                       icon={Tick02Icon}

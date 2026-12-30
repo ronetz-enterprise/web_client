@@ -54,7 +54,7 @@ export function PurchaseHeader({ siteId }: { siteId: string | undefined }) {
             <>
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-heading text-sm font-semibold text-primary"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-heading text-sm font-semibold text-signal"
               >
                 {site.data ? (
                   initials(site.data.name)
