@@ -5,13 +5,13 @@
  * (docs/design/stripe-design-engine.md).
  *
  * Trois couches, comme la référence :
- *   1. primitives : rampes de gris (--gray-*) et de vert de marque (--emerald-*, valeurs de la charte édition 4) ;
+ *   1. primitives : rampes de gris (--gray-*) et de vert de marque (--emerald-*, valeurs de la charte édition 5) ;
  *   2. rôles : --background, --foreground, --primary, --border… (ce que les composants utilisent) ;
  *   3. états : survolé, appuyé, désactivé, et les retours en trois intensités.
  * Un composant n'écrit jamais une valeur de couleur : il demande un rôle.
  *
  * Thèmes : clair et sombre à égalité, un seul jeton par rôle avec `light-dark(clair, sombre)`.
- * Le thème suit le système ; `data-theme="light"` ou `"dark"` le force. Le sombre est un sapin
+ * Le thème suit le système ; `data-theme="light"` ou `"dark"` le force. Le sombre est un vert
  * très foncé : le vert vif n'y apparaît que sur l'action, le focus et les indicateurs.
  *
  * Contrastes (WCAG AA) : texte ≥ 4,5:1, bords de champs et icônes ≥ 3:1.
@@ -24,75 +24,75 @@
   color-scheme: light dark;
 
   /* ── 1. Primitives ─────────────────────────────────────────────────────── */
-  /* Gris de la charte : neutres teintés de sapin, une seule rampe pour le texte, les traits et les fonds. */
+  /* Gris de la charte : neutres teintés de vert, une seule rampe pour le texte, les traits et les fonds. */
   --gray-0: #ffffff;
   --gray-25: #f8fbf6;
   --gray-50: #f2f7ef;
   --gray-100: #e6eee3;
   --gray-200: #d5e0d2;
-  --gray-300: #b8c8b9;
-  --gray-400: #8ba197;
-  --gray-500: #627a74;
-  --gray-600: #47605c;
-  --gray-700: #2f4a47;
-  --gray-800: #1b3d3a;
-  --gray-900: #0b3332;
-  /* Émeraude : la marque. 600 est la couleur de marque (#09854f). */
+  --gray-300: #bbc7b7;
+  --gray-400: #93a08e;
+  --gray-500: #6c7868;
+  --gray-600: #525e4e;
+  --gray-700: #3b4837;
+  --gray-800: #2c3b27;
+  --gray-900: #1b3115;
+  /* Vert de marque : 500 est la couleur primaire (#76c741). 700 est le vert lisible en texte. */
   --emerald-25: #f6ffec;
   --emerald-50: #eef8e8;
   --emerald-100: #ddf4c6;
-  --emerald-200: #b2f5b0;
-  --emerald-300: #7df795;
-  --emerald-400: #34ef5a;
-  --emerald-500: #03b140;
-  --emerald-600: #09854f;
-  --emerald-700: #076b40;
-  --emerald-800: #0a4f3a;
-  --emerald-900: #0b3332;
+  --emerald-200: #cceeaf;
+  --emerald-300: #b1e388;
+  --emerald-400: #92d463;
+  --emerald-500: #76c741;
+  --emerald-600: #67b534;
+  --emerald-700: #327400;
+  --emerald-800: #295b0a;
+  --emerald-900: #1b3115;
 
   /* ── 2. Rôles : surfaces et texte ──────────────────────────────────────── */
-  --shell: light-dark(#f7fcf2, #0a1a19);
+  --shell: light-dark(#f7fcf2, #12190f);
   /* Fond des éléments (champs, tableaux, cartes) ; le fond de l'espace de travail est --canvas. */
-  --background: light-dark(#ffffff, #0d1f1e);
+  --background: light-dark(#ffffff, #161e13);
   /* Fond des pages : pas un blanc pur, pour que les cartes blanches se détachent (comme Shopify). */
   --page: var(--background);
-  --foreground: light-dark(#0b3332, #eef6ea);
-  --card: light-dark(#ffffff, #122725);
+  --foreground: light-dark(#1b3115, #eef6ea);
+  --card: light-dark(#ffffff, #1c2619);
   --card-foreground: var(--foreground);
-  --popover: light-dark(#ffffff, #152c2a);
+  --popover: light-dark(#ffffff, #202b1d);
   --popover-foreground: var(--foreground);
-  --surface: light-dark(#f7fcf2, #122725);
-  --muted: light-dark(#f4faef, #1a3330);
-  --muted-foreground: light-dark(#516866, #a3bab2);
-  --secondary: light-dark(#ebf4e5, #1d3835);
+  --surface: light-dark(#f7fcf2, #1c2619);
+  --muted: light-dark(#f4faef, #263222);
+  --muted-foreground: light-dark(#5b6757, #acb8a7);
+  --secondary: light-dark(#ebf4e5, #2a3726);
   --secondary-foreground: var(--foreground);
 
   /* ── Rôles : action (une seule couleur vive) ───────────────────────────── */
-  /* Charte édition 4 : vert Ronetz et texte blanc sur clair ; vert éclat et texte sapin sur sombre. */
-  --primary: light-dark(var(--emerald-600), var(--emerald-400));
-  --primary-foreground: light-dark(#ffffff, #0b3332);
-  --primary-hover: light-dark(var(--emerald-700), var(--emerald-300));
-  --primary-pressed: light-dark(var(--emerald-800), var(--emerald-500));
-  /* Signal : l'émeraude lisible en texte, en focus et en indicateur. */
-  /* Vert lisible en texte, focus et indicateurs : vert Ronetz sur clair, vert éclat sur sombre. */
-  --signal: light-dark(var(--emerald-600), var(--emerald-400));
-  --accent: light-dark(#ebf4e5, #1d3835);
+  /* Charte édition 5 : même vert primaire et même texte encre en clair et en sombre (6,7:1).
+     Jamais de blanc sur la primaire (2,1:1), jamais la primaire en texte sur fond clair. */
+  --primary: var(--emerald-500);
+  --primary-foreground: #1b3115;
+  --primary-hover: light-dark(var(--emerald-600), var(--emerald-400));
+  --primary-pressed: light-dark(#60a52c, var(--emerald-300));
+  /* Signal : le vert lisible en texte, en focus et en indicateur. */
+  --signal: light-dark(var(--emerald-700), var(--emerald-400));
+  --accent: light-dark(#ebf4e5, #2a3726);
   --accent-foreground: var(--foreground);
-  /* Sapin : la couleur de fond de la marque (pastilles, couvertures). */
-  --forest: #0b3332;
+  /* Encre : la couleur de fond de la marque (pastilles, couvertures). */
+  --forest: #1b3115;
   --forest-foreground: #ffffff;
 
   /* ── Rôles : traits ────────────────────────────────────────────────────── */
-  --border: light-dark(#dde8d8, #24403c);
-  --input: light-dark(#c5d5c2, #35544f);
-  --input-hover: light-dark(var(--gray-500), #7f9c94);
+  --border: light-dark(#dde8d8, #313e2d);
+  --input: light-dark(#c5d5c2, #43523e);
+  --input-hover: light-dark(var(--gray-500), #8b9a86);
   --ring: var(--signal);
 
   /* ── 3. États : retours en trois intensités (fond pâle, texte, accentué) ── */
-  --success: light-dark(#ddf4c6, #14372f);
-  --success-foreground: light-dark(#076b40, #8cf5a2);
-  --success-border: light-dark(#b9e3a0, #2a5a4a);
-  --success-emphasized: light-dark(#09854f, #34ef5a);
+  --success: light-dark(#ddf4c6, #25351f);
+  --success-foreground: light-dark(#295b0a, #b1e388);
+  --success-border: light-dark(#b9e3a0, #3f5737);
+  --success-emphasized: light-dark(#327400, #92d463);
   --warning: light-dark(#fef3d7, #2c2410);
   --warning-foreground: light-dark(#8a4b00, #fbbf24);
   --warning-border: light-dark(#f2d58f, #6b4a0e);
@@ -108,49 +108,49 @@
   --destructive: light-dark(#d92d20, #f97066);
   --destructive-foreground: light-dark(#ffffff, #2a0a07);
 
-  /* Voile des fenêtres : sapin léger, jamais noir plein. */
-  --overlay: light-dark(rgb(11 51 50 / 35%), rgb(3 12 12 / 70%));
+  /* Voile des fenêtres : encre légère, jamais noir plein. */
+  --overlay: light-dark(rgb(27 49 21 / 35%), rgb(3 12 12 / 70%));
 
   /* Graphiques : une seule teinte, en dégradé. */
   --chart-1: light-dark(var(--emerald-200), var(--emerald-200));
-  --chart-2: light-dark(var(--emerald-400), var(--emerald-300));
-  --chart-3: light-dark(var(--emerald-600), var(--emerald-400));
-  --chart-4: light-dark(var(--emerald-700), var(--emerald-500));
-  --chart-5: light-dark(var(--emerald-800), var(--emerald-600));
+  --chart-2: light-dark(var(--emerald-300), var(--emerald-300));
+  --chart-3: light-dark(var(--emerald-500), var(--emerald-500));
+  --chart-4: light-dark(var(--emerald-700), #549326);
+  --chart-5: light-dark(var(--emerald-800), var(--emerald-700));
 
   /* Fond presque blanc, à peine teinté, séparé par un filet, comme Stripe. */
-  --sidebar: light-dark(#fbfdfa, #0c1d1c);
-  --sidebar-foreground: light-dark(#0b3332, #dcebd9);
-  --sidebar-muted-foreground: light-dark(#516866, #a3bab2);
+  --sidebar: light-dark(#fbfdfa, #141c12);
+  --sidebar-foreground: light-dark(#1b3115, #dcebd9);
+  --sidebar-muted-foreground: light-dark(#5b6757, #acb8a7);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: light-dark(#f0f6ec, #17302d);
+  --sidebar-accent: light-dark(#f0f6ec, #232f1f);
   --sidebar-accent-foreground: var(--sidebar-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
   /* Langue d'états fixe : un point de couleur, jamais un fond. */
-  --state-ok: #03b140;
+  --state-ok: #4f9a1f;
   --state-warn: #d99a1e;
   --state-down: #d2452f;
-  --state-idle: light-dark(#9db0a6, #5f7a72);
+  --state-idle: light-dark(#a3af9f, #6a7865);
 
   /* Ombres : toujours deux couches, trois niveaux (référence : petite, moyenne, grande). */
   --shadow-sm:
-    0 1px 1px light-dark(rgb(11 51 50 / 12%), rgb(0 0 0 / 40%)),
-    0 2px 5px light-dark(rgb(11 51 50 / 8%), rgb(0 0 0 / 30%));
+    0 1px 1px light-dark(rgb(27 49 21 / 12%), rgb(0 0 0 / 40%)),
+    0 2px 5px light-dark(rgb(27 49 21 / 8%), rgb(0 0 0 / 30%));
   --shadow-md:
-    0 3px 6px light-dark(rgb(11 51 50 / 12%), rgb(0 0 0 / 45%)),
-    0 7px 14px light-dark(rgb(11 51 50 / 8%), rgb(0 0 0 / 35%));
+    0 3px 6px light-dark(rgb(27 49 21 / 12%), rgb(0 0 0 / 45%)),
+    0 7px 14px light-dark(rgb(27 49 21 / 8%), rgb(0 0 0 / 35%));
   /* Carte façon Shopify : contour d'un pixel, bord bas plus marqué, légère portée. */
   --shadow-card:
-    0 0 0 1px light-dark(rgb(11 51 50 / 8%), rgb(255 255 255 / 8%)),
-    0 1px 0 0 light-dark(rgb(11 51 50 / 16%), rgb(0 0 0 / 50%)),
-    0 3px 6px -2px light-dark(rgb(11 51 50 / 9%), rgb(0 0 0 / 35%)),
-    inset 0 -1px 0 0 light-dark(rgb(11 51 50 / 6%), rgb(255 255 255 / 3%));
+    0 0 0 1px light-dark(rgb(27 49 21 / 8%), rgb(255 255 255 / 8%)),
+    0 1px 0 0 light-dark(rgb(27 49 21 / 16%), rgb(0 0 0 / 50%)),
+    0 3px 6px -2px light-dark(rgb(27 49 21 / 9%), rgb(0 0 0 / 35%)),
+    inset 0 -1px 0 0 light-dark(rgb(27 49 21 / 6%), rgb(255 255 255 / 3%));
   --shadow-float:
-    0 5px 15px light-dark(rgb(11 51 50 / 12%), rgb(0 0 0 / 50%)),
-    0 15px 35px light-dark(rgb(11 51 50 / 8%), rgb(0 0 0 / 40%));
+    0 5px 15px light-dark(rgb(27 49 21 / 12%), rgb(0 0 0 / 50%)),
+    0 15px 35px light-dark(rgb(27 49 21 / 8%), rgb(0 0 0 / 40%));
 }
 
 :root[data-theme="light"] {
@@ -308,7 +308,7 @@
   }
   input,
   textarea {
-    caret-color: var(--emerald-600);
+    caret-color: var(--signal);
   }
   html {
     -webkit-text-size-adjust: 100%;

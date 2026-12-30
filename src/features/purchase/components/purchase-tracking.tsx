@@ -52,7 +52,7 @@ function Stepper({ steps, label }: { steps: Step[]; label: string }) {
                 step.state === "complete"
                   ? "bg-primary text-primary-foreground"
                   : step.state === "running"
-                    ? "bg-background text-primary ring-2 ring-primary ring-inset"
+                    ? "bg-background text-signal ring-2 ring-signal ring-inset"
                     : "bg-background text-muted-foreground ring-1 ring-border ring-inset"
               }`}
             >
@@ -205,7 +205,7 @@ function Approval({
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center gap-4 rounded-xl border bg-surface px-4 py-8 text-center">
-        <span className="relative flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="relative flex size-14 items-center justify-center rounded-full bg-primary/10 text-signal">
           <span
             aria-hidden="true"
             className="absolute inset-0 rounded-full bg-primary/15 motion-safe:animate-ping"

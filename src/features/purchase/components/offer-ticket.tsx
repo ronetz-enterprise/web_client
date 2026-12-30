@@ -81,7 +81,7 @@ export function OfferTicket({
           <HugeiconsIcon
             icon={ArrowRight01Icon}
             strokeWidth={2}
-            className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+            className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-signal"
           />
         )}
       </span>
@@ -101,7 +101,7 @@ export function OfferTicket({
       aria-label={label}
       className={cn(
         base,
-        "transition-[border-color,box-shadow,transform] duration-200 outline-none hover:border-primary/40 hover:shadow-[0_1px_2px_0_rgb(0_0_0/0.06)] focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.99]",
+        "transition-[border-color,box-shadow,transform] duration-200 outline-none hover:border-signal/40 hover:shadow-[0_1px_2px_0_rgb(0_0_0/0.06)] focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.99]",
       )}
     >
       {content}

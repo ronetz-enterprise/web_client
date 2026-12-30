@@ -55,7 +55,7 @@ export function SignOutBack() {
     <button
       type="button"
       disabled={busy}
-      className="text-sm font-medium text-primary hover:underline disabled:opacity-50"
+      className="text-sm font-medium text-signal hover:underline disabled:opacity-50"
       onClick={() => {
         setBusy(true);
         void auth
