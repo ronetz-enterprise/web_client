@@ -52,6 +52,9 @@ export function toUserMessage(error: unknown): string {
   if (error.kind === "timeout")
     return "Ronetz met trop de temps à répondre. Réessayez dans un instant.";
   if (error.kind === "aborted") return "La demande a été annulée.";
+  // Un 409 générique dit « l'élément a changé » ; pour un routeur, c'est souvent l'état qui interdit l'action.
+  if (error.problem?.type?.endsWith("/router-transition-forbidden"))
+    return "Cette action n’est pas possible dans l’état actuel du routeur (une autre action est peut-être en cours, ou le routeur a été retiré). Rechargez la page pour voir son état.";
   const messages: Record<number, string> = {
     400: "Vérifiez les informations saisies.",
     401: "Votre session a expiré. Reconnectez-vous.",

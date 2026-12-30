@@ -28,6 +28,8 @@ import {
   setupStage,
 } from "../model/router";
 import { routerKeys, useRouter, useRouterSite } from "../queries/routers";
+import { RouterRemovalSection } from "./router-removal";
+import { StaleRouterNotice } from "./router-stale";
 import { RouterSetupGuide, SetupProgressBadge } from "./router-setup";
 
 export function BackLink({
@@ -144,6 +146,8 @@ export function RouterDetailScreen({ routerId }: { routerId: string }) {
         { label: "Ajouté le", value: formatDateTime(router.createdAt) },
       ]}
     >
+      <StaleRouterNotice router={router} site={siteData} />
+
       {stage && caps.canCreateRouter ? (
         <RecordSection
           title="Mise en service"
@@ -162,6 +166,8 @@ export function RouterDetailScreen({ routerId }: { routerId: string }) {
           />
         </RecordSection>
       ) : null}
+
+      {caps.canCreateRouter ? <RouterRemovalSection router={router} /> : null}
 
       <RecordSection title="Activité récente">
         <DetailJourney

@@ -70,9 +70,60 @@ describe("routerState", () => {
         connectivityStatus: "UNKNOWN",
       }),
     ).toMatch(/Préparer mon script/);
-    expect(routerInstruction({ ...base, pendingAction: "SUSPEND" })).toMatch(
-      /Rien à faire/,
+  });
+});
+
+describe("action en attente", () => {
+  it.each([
+    ["SUSPEND", "Suspension en cours…", /ventes sont déjà arrêtées/],
+    ["RESUME", "Reprise en cours…", /remis en service dès que possible/],
+    ["REVOKE", "Retrait en cours…", /ventes sont déjà arrêtées/],
+  ] as const)("%s affiche l'état en cours", (action, label, hint) => {
+    const r = {
+      ...base,
+      lifecycleStatus: action === "RESUME" ? "ACTIVE" : "SUSPENDED",
+      pendingAction: action,
+    } as const;
+    expect(routerState(r).label).toBe(label);
+    expect(routerState(r).label).not.toBe("Suspendu");
+    expect(routerInstruction(r)).toMatch(hint);
+  });
+  it("sans action en attente, la suspension est définitive", () => {
+    expect(routerState({ ...base, lifecycleStatus: "SUSPENDED" }).label).toBe(
+      "Suspendu",
     );
+  });
+});
+
+describe("état inconnu", () => {
+  it("routeur installé sans nouvelles récentes : neutre", () => {
+    const r = {
+      ...base,
+      connectivityStatus: "UNKNOWN",
+      lastSeenAt: "2026-09-01T14:05:00+00:00",
+    } as const;
+    expect(routerState(r)).toMatchObject({
+      label: "État inconnu",
+      tone: "neutral",
+    });
+    expect(routerInstruction(r)).toMatch(/inutile d'intervenir/);
+  });
+  it("routeur pas encore installé : rendu inchangé", () => {
+    const fresh = {
+      ...base,
+      connectivityStatus: "UNKNOWN",
+      lastSeenAt: null,
+    } as const;
+    expect(
+      routerState({ ...fresh, provisioningStatus: "NOT_REQUESTED" }).label,
+    ).toBe("À préparer");
+    expect(
+      routerState({ ...fresh, provisioningStatus: "PENDING_ENROLLMENT" }).label,
+    ).toBe("À installer");
+    expect(routerState(fresh)).toMatchObject({
+      label: "En attente du premier signal",
+      tone: "warning",
+    });
   });
 });
 

@@ -5,6 +5,7 @@ import { Facts, LinkButton } from "@/features/site/components/feedback";
 import type { Site } from "@/features/site/model/site";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import { StaleRouterNotice } from "./router-stale";
 import { routerInstruction, routerState, type Router } from "../model/router";
 
 export function RouterStateBadge({
@@ -32,6 +33,7 @@ export function RouterPanel({ router, site }: { router: Router; site?: Site }) {
           <p className="text-sm text-muted-foreground">{instruction}</p>
         ) : null}
       </div>
+      <StaleRouterNotice router={router} site={site ?? null} />
       <Facts
         items={[
           { label: "Site", value: site?.name ?? "—" },
