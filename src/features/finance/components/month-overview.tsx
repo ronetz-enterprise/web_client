@@ -45,7 +45,7 @@ export function MonthOverview({ balance }: { balance: Balance | undefined }) {
   return (
     <section aria-label="Vue du mois" className="flex min-w-0 flex-col gap-6">
       <dl className="flex flex-wrap gap-x-12 gap-y-4">
-        <Figure label="Disponible" strong>
+        <Figure label="Vous pouvez retirer" strong>
           {balance ? <Amount value={balance.availableAmount} /> : "…"}
         </Figure>
         <Figure label={`Revenus nets en ${monthName}`}>
