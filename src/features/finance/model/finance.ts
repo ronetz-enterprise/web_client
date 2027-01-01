@@ -63,37 +63,7 @@ export const withdrawalPageSchema = z.object({
   ...pageFields,
 });
 
-/** Libellé et effet de chaque type de mouvement sur le solde disponible. */
-export const ledgerTypeLabels: Record<
-  string,
-  { label: string; sign: 1 | -1 | 0 }
-> = {
-  SALE: { label: "Vente", sign: 1 },
-  COMMISSION: { label: "Commission", sign: 0 },
-  WITHDRAWAL: { label: "Retrait réservé", sign: -1 },
-  WITHDRAWAL_RELEASE: { label: "Retrait annulé", sign: 1 },
-  PAYOUT: { label: "Retrait effectué", sign: 0 },
-  PAYOUT_REVERSAL: { label: "Retrait annulé", sign: 1 },
-  REFUND: { label: "Remboursement client", sign: -1 },
-  REFUND_SETTLEMENT: { label: "Remboursement réglé", sign: 0 },
-  REFUND_REVERSAL: { label: "Remboursement refusé", sign: 1 },
-  ADJUSTMENT: { label: "Ajustement", sign: 0 },
-};
-
 export type Tone = "success" | "warning" | "danger" | "neutral";
-
-export const withdrawalStatusLabels: Record<
-  string,
-  { label: string; tone: Tone }
-> = {
-  PENDING_APPROVAL: { label: "En attente d’accord", tone: "warning" },
-  PROCESSING: { label: "Retrait en cours", tone: "warning" },
-  COMPLETED: { label: "Effectué", tone: "success" },
-  FAILED: { label: "Échoué", tone: "danger" },
-  REJECTED: { label: "Refusé", tone: "danger" },
-  CANCELLED: { label: "Annulé", tone: "neutral" },
-  REVERSED: { label: "Annulé par l’opérateur", tone: "danger" },
-};
 
 export const networkLabels: Record<string, string> = {
   MTN: "MTN Mobile Money",
@@ -103,13 +73,6 @@ export const networkLabels: Record<string, string> = {
 /** Seuil d'approbation par défaut du backend (`accounting.withdrawal.approval-threshold`). */
 export const APPROVAL_THRESHOLD = 100_000;
 export const MINIMUM_WITHDRAWAL = 1_000;
-
-/** Effet d'un mouvement sur le solde disponible (`null` quand il n'en a pas). */
-export function balanceEffect(tx: LedgerTransaction): number | null {
-  const meta = ledgerTypeLabels[tx.type];
-  if (!meta || meta.sign === 0) return null;
-  return meta.sign * tx.netAmount;
-}
 
 /** Le tableau de bord et la liste des mouvements ne comptent que les ventes. */
 export const isSale = (tx: LedgerTransaction) => tx.type === "SALE";
