@@ -58,14 +58,6 @@ export function salesNet(transactions: LedgerTransaction[]) {
     .reduce((total, tx) => total + tx.netAmount, 0);
 }
 
-/** Effet total des mouvements d'un jour sur le solde (ventes, retraits, remboursements…). */
-export function dayBalanceEffect(
-  transactions: LedgerTransaction[],
-  effect: (tx: LedgerTransaction) => number | null,
-) {
-  return transactions.reduce((total, tx) => total + (effect(tx) ?? 0), 0);
-}
-
 /**
  * Recettes cumulées heure par heure pour la journée de `now` : une valeur par heure de 0 h
  * jusqu'à l'heure en cours incluse. Seules les ventes comptent, au montant net. L'heure vient de

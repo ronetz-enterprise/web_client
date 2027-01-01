@@ -18,14 +18,18 @@ import {
   WITHDRAWALS_UNAVAILABLE_MESSAGE,
 } from "../config";
 import { canViewFinance } from "../model/finance";
+import type { JournalFilter } from "../model/journal";
 import { useBalance } from "../queries/finance";
 import { BalanceSummary, PayoutsAside, WithdrawPanel } from "./balance-cards";
+import { JournalList } from "./journal-list";
 import { MonthOverview } from "./month-overview";
-import { MovementsList } from "./movements-list";
 import { WithdrawalDialog } from "./withdrawal-dialog";
-import { WithdrawalsPanel } from "./withdrawals-panel";
 
-type Tab = "movements" | "withdrawals";
+const filters: { value: JournalFilter; label: string; param?: string }[] = [
+  { value: "all", label: "Tout" },
+  { value: "sales", label: "Ventes", param: "ventes" },
+  { value: "withdrawals", label: "Retraits", param: "retraits" },
+];
 
 export function parsePage(value: string | null) {
   return /^\d{1,5}$/.test(value ?? "") ? Number(value) : 0;
@@ -37,14 +41,16 @@ export function FinancePage() {
   const pathname = usePathname();
   const params = useSearchParams();
   const balance = useBalance();
-  const tab: Tab =
-    params.get("onglet") === "retraits" ? "withdrawals" : "movements";
+  const filter =
+    filters.find((f) => f.param && f.param === params.get("onglet"))?.value ??
+    "all";
   const page = parsePage(params.get("page"));
 
-  function update(next: { tab?: Tab; page?: number }) {
+  function update(next: { filter?: JournalFilter; page?: number }) {
     const search = new URLSearchParams(params.toString());
-    if (next.tab) {
-      if (next.tab === "withdrawals") search.set("onglet", "retraits");
+    if (next.filter) {
+      const param = filters.find((f) => f.value === next.filter)?.param;
+      if (param) search.set("onglet", param);
       else search.delete("onglet");
       search.delete("page");
     }
@@ -113,19 +119,22 @@ export function FinancePage() {
           Activité récente
         </h2>
         <Tabs
-          value={tab}
-          onValueChange={(value) => update({ tab: value as Tab })}
+          value={filter}
+          onValueChange={(value) => update({ filter: value as JournalFilter })}
         >
           <TabsList variant="line" aria-label="Activité récente">
-            <TabsTrigger value="movements">Mouvements</TabsTrigger>
-            <TabsTrigger value="withdrawals">Retraits</TabsTrigger>
+            {filters.map((f) => (
+              <TabsTrigger key={f.value} value={f.value}>
+                {f.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </Tabs>
-        {tab === "movements" ? (
-          <MovementsList page={page} onPage={(p) => update({ page: p })} />
-        ) : (
-          <WithdrawalsPanel page={page} onPage={(p) => update({ page: p })} />
-        )}
+        <JournalList
+          filter={filter}
+          page={page}
+          onPage={(p) => update({ page: p })}
+        />
         <p className="text-xs text-muted-foreground">
           Les ventes manuelles ne sont pas encore comptées dans vos soldes.
         </p>

@@ -257,7 +257,7 @@ export function seed(now = Date.now()) {
   grants.push(fresh);
   grants.sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
 
-  // Grand livre : une vente payée par accès payé (commission de 10 %), plus deux versements passés.
+  // Grand livre : une vente payée par accès payé (commission de 10 %), plus les écritures des retraits ci-dessous.
   const ledger = grants
     .filter((g) => g.sourceType === "PAID_ORDER" && g.status !== "PENDING_PROVISIONING")
     .map((g, i) => {
@@ -276,32 +276,66 @@ export function seed(now = Date.now()) {
         createdAt: g.issuedAt,
       };
     });
-  ledger.push(
-    {
-      id: id(2900),
-      reference: "VRS-0042",
-      type: "PAYOUT",
-      status: "POSTED",
-      grossAmount: 45000,
-      commissionAmount: 0,
-      netAmount: 45000,
-      currency: "XAF",
-      externalReference: null,
-      createdAt: iso(now - 9 * DAY),
-    },
-    {
-      id: id(2901),
-      reference: "VRS-0039",
-      type: "PAYOUT",
-      status: "POSTED",
-      grossAmount: 38500,
-      commissionAmount: 0,
-      netAmount: 38500,
-      currency: "XAF",
-      externalReference: null,
-      createdAt: iso(now - 23 * DAY),
-    },
-  );
+  // Retraits : un par état, avec les écritures que le vrai serveur enregistre.
+  const withdrawal = (
+    n: number,
+    amount: number,
+    network: string,
+    status: string,
+    requestedAt: number,
+    endedAt: number | null,
+  ) => ({
+    id: id(2900 + n),
+    organizationId: org,
+    amount,
+    currency: "XAF",
+    network,
+    country: "CM",
+    maskedMsisdn: network === "MTN" ? "2376****7766" : "2376****1122",
+    recipientName: "Serge Mbarga",
+    status,
+    requestedAt: iso(requestedAt),
+    decidedAt: status === "PENDING_APPROVAL" ? null : iso(requestedAt),
+    decisionReason: null as string | null,
+    completedAt: endedAt === null ? null : iso(endedAt),
+    failureReason: null as string | null,
+  });
+  const withdrawals = [
+    withdrawal(1, 150000, "MTN", "PENDING_APPROVAL", now - 2 * MIN, null),
+    withdrawal(2, 2000, "MTN", "PROCESSING", now - 4 * MIN, null),
+    withdrawal(3, 1300, "MTN", "COMPLETED", now - 7 * MIN, now - 6 * MIN),
+    withdrawal(4, 1300, "ORANGEMONEY", "FAILED", now - 27 * MIN, now - 11 * MIN),
+    withdrawal(5, 45000, "MTN", "COMPLETED", now - 9 * DAY, now - 9 * DAY + MIN),
+  ];
+  const posting = (
+    n: number,
+    type: string,
+    w: (typeof withdrawals)[number],
+    createdAt: string,
+  ) => ({
+    id: id(n),
+    reference: `${type}:${w.id}`,
+    type,
+    status: "POSTED",
+    grossAmount: w.amount,
+    commissionAmount: 0,
+    netAmount: w.amount,
+    currency: "XAF",
+    externalReference: null,
+    createdAt,
+  });
+  withdrawals.forEach((w, i) => {
+    ledger.push(posting(2950 + i * 2, "WITHDRAWAL", w, w.requestedAt));
+    if (w.completedAt)
+      ledger.push(
+        posting(
+          2951 + i * 2,
+          w.status === "COMPLETED" ? "PAYOUT" : "WITHDRAWAL_RELEASE",
+          w,
+          w.completedAt,
+        ),
+      );
+  });
   ledger.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const countries = [
@@ -334,6 +368,7 @@ export function seed(now = Date.now()) {
     offers,
     grants,
     ledger,
+    withdrawals,
     countries,
     waitlist: [] as { country: string; createdAt: string }[],
     paidOut: 83500,

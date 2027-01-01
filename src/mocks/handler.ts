@@ -5,7 +5,7 @@
  */
 import { id, seed, type Db } from "./data";
 
-const KEY = "ronetz-mock-db-v1";
+const KEY = "ronetz-mock-db-v2";
 const MAX_AGE = 6 * 60 * 60 * 1000;
 let db: Db | null = null;
 
@@ -407,7 +407,7 @@ const routes: Route[] = [
     );
     return json(200, page(rows, c.q));
   }],
-  ["GET", new RegExp(`^${ORG}/withdrawals$`), (c) => json(200, page([], c.q))],
+  ["GET", new RegExp(`^${ORG}/withdrawals$`), (c, _m, d) => json(200, page(d.withdrawals, c.q))],
   ["POST", new RegExp(`^${ORG}/withdrawals$`), () =>
     problem(409, "Les retraits sont momentanément indisponibles.", "WITHDRAWALS_DISABLED")],
   ["POST", /^\/api\/auth\/password-reset\/request$/, () => json(202)],
